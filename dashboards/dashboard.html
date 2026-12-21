@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mon espace — DropCours</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/dashboards/dashboard.css" />
+  </head>
+  <body class="dashboard">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="DropCours, revenir au site">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">DROP<span>COURS</span></span>
+      </a>
+      <nav id="menu" aria-label="Menu de mon espace"></nav>
+      <div class="account">
+        <strong id="user-name"></strong>
+        <span class="muted" id="user-role"></span>
+        <button class="text-link" data-action="password">Changer mon mot de passe</button>
+        <button class="text-link" data-action="logout">Se déconnecter</button>
+      </div>
+    </aside>
+    <main id="view" tabindex="-1"></main>
+    <dialog id="dialog"></dialog>
+    <div class="toast" role="status" aria-live="polite"><span class="toast-dot"></span><span id="toast-message"></span></div>
+    <script type="module" src="/dashboards/dashboard.js"></script>
+  </body>
+</html>

@@ -6,7 +6,6 @@
     <meta name="description" content="DropCours — Apprendre. Pratiquer. Progresser. Une plateforme d'apprentissage pratique des compétences numériques." />
     <title>DropCours — Apprendre. Pratiquer. Progresser.</title>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="/css/app.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Aller au contenu</a>
@@ -28,8 +27,8 @@
           <a class="nav-link" href="#catalogue">Catalogue</a>
           <a class="nav-link" href="#methode">Notre méthode</a>
           <div class="nav-actions">
-            <button class="button button-ghost button-small" type="button" data-auth="connexion">Connexion</button>
-            <button class="button button-primary button-small" type="button" data-auth="inscription">S'inscrire <span aria-hidden="true">↗</span></button>
+            <a class="button button-ghost button-small" href="/connexion">Connexion</a>
+            <a class="button button-primary button-small" href="/connexion#inscription">S'inscrire <span aria-hidden="true">↗</span></a>
           </div>
         </nav>
       </div>
@@ -44,7 +43,7 @@
             <p class="hero-text">Apprenez les compétences numériques essentielles, pratiquez à votre rythme et avancez avec une méthode simple, claire et concrète.</p>
             <div class="hero-actions">
               <a class="button button-primary button-large" href="#catalogue">Explorer le catalogue <span aria-hidden="true">↗</span></a>
-              <a class="button button-link" href="#cta" data-auth="inscription">Créer un compte <span aria-hidden="true">→</span></a>
+              <a class="button button-link" href="#cta">Créer un compte <span aria-hidden="true">→</span></a>
             </div>
             <div class="hero-note"><span class="note-line"></span> Apprendre. Pratiquer. Progresser.</div>
           </div>
@@ -118,8 +117,8 @@
           <div class="catalogue-copy reveal">
             <p class="eyebrow">Un espace en devenir</p>
             <h2>Catalogue</h2>
-            <p class="catalogue-lead">Retrouvez ici les cours publiés par nos professeurs. Créez un compte gratuit pour vous inscrire et suivre votre progression leçon après leçon.</p>
-            <div class="empty-status"><span class="status-pulse"></span> <span id="catalogue-status">Le catalogue se construit avec soin</span></div>
+            <p class="catalogue-lead">Cet espace est réservé aux cours, formations et ressources pédagogiques qui seront progressivement proposés sur DropCours.</p>
+            <div class="empty-status"><span class="status-pulse"></span> Le catalogue se construit avec soin</div>
           </div>
           <div class="catalogue-art reveal reveal-delay" aria-hidden="true">
             <div class="shelf shelf-back"></div>
@@ -129,19 +128,6 @@
             <div class="catalogue-star star-one">✦</div><div class="catalogue-star star-two">·</div><div class="catalogue-star star-three">✦</div>
             <div class="catalogue-label">RESSOURCES<br /><strong>À VENIR</strong></div>
           </div>
-        </div>
-        <div class="container catalogue-results">
-          <div class="catalogue-filters">
-            <input type="search" id="filter-search" placeholder="Rechercher un cours" aria-label="Rechercher un cours" />
-            <select id="filter-level" aria-label="Niveau">
-              <option value="">Tous les niveaux</option>
-              <option value="debutant">Débutant</option>
-              <option value="intermediaire">Intermédiaire</option>
-              <option value="avance">Avancé</option>
-            </select>
-            <select id="filter-category" aria-label="Catégorie"><option value="">Toutes les catégories</option></select>
-          </div>
-          <div class="course-grid" id="catalogue-grid"><div class="state">Chargement des cours…</div></div>
         </div>
       </section>
 
@@ -163,7 +149,7 @@
         <div class="container">
           <div class="cta-panel reveal">
             <div class="cta-pattern" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-            <div class="cta-content"><p class="eyebrow eyebrow-light">Le prochain chapitre commence ici</p><h2>Prêt à apprendre<br /><em>autrement&nbsp;?</em></h2><p>Rejoignez DropCours et construisez votre progression, une pratique à la fois.</p><button class="button button-white button-large" type="button" data-auth="inscription">Rejoindre DropCours <span aria-hidden="true">↗</span></button></div>
+            <div class="cta-content"><p class="eyebrow eyebrow-light">Le prochain chapitre commence ici</p><h2>Prêt à apprendre<br /><em>autrement&nbsp;?</em></h2><p>Rejoignez DropCours et construisez votre progression, une pratique à la fois.</p><a class="button button-white button-large" href="/connexion#inscription">Rejoindre DropCours <span aria-hidden="true">↗</span></a></div>
             <div class="cta-mark" aria-hidden="true"><span>DC</span><i></i><i></i><i></i></div>
           </div>
         </div>
@@ -182,7 +168,5 @@
 
     <div class="toast" role="status" aria-live="polite" aria-hidden="true"><span class="toast-dot"></span><span data-toast-message></span></div>
     <script src="script.js"></script>
-    <script src="/js/api.js"></script>
-    <script src="/js/landing.js"></script>
   </body>
 </html>

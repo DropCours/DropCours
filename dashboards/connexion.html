@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexion — DropCours</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/dashboards/dashboard.css" />
+  </head>
+  <body class="auth-page">
+    <main class="auth-box">
+      <a class="brand" href="/" aria-label="DropCours, revenir au site">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">DROP<span>COURS</span></span>
+      </a>
+      <h1 id="title">Connexion</h1>
+      <form id="form">
+        <label id="name-field" hidden>Nom complet<input name="name" autocomplete="name" maxlength="80" required disabled /></label>
+        <label>Adresse e-mail<input name="email" type="email" autocomplete="email" maxlength="120" required /></label>
+        <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required /></label>
+        <p class="form-error" id="error" role="alert"></p>
+        <button class="button button-primary button-large" id="submit">Se connecter</button>
+      </form>
+      <p class="muted"><span id="question">Pas encore de compte ?</span> <a class="text-link" id="switch" href="#inscription">Créer un compte étudiant</a></p>
+    </main>
+    <script type="module" src="/dashboards/connexion.js"></script>
+  </body>
+</html>
