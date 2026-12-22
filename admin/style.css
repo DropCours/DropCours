@@ -1,0 +1,3 @@
+/* Styles locaux complémentaires du dashboard DropCours Administration. */
+html { min-width: 320px; }
+button, input, select { font-family: inherit; }

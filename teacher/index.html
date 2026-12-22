@@ -1,0 +1,691 @@
+<!DOCTYPE html><html lang="fr" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DropCours — Tableau de bord Formateur</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DBE1FF',
+        'light-on-secondary-container': '#182D63',
+        'light-tertiary': '#943700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCD',
+        'light-on-tertiary-container': '#360F00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#191B23',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E1E2ED',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F5FA',
+        'light-surface-container': '#ECEFF7',
+        'light-surface-container-high': '#E5E8F2',
+        'light-surface-container-highest': '#DFE1F4',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#D5D9E6',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B4C5FF',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#243568',
+        'dark-on-secondary-container': '#DBE1FF',
+        'dark-tertiary': '#FFB596',
+        'dark-on-tertiary': '#581E00',
+        'dark-tertiary-container': '#7D2D00',
+        'dark-on-tertiary-container': '#FFDBCD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0D111A',
+        'dark-on-background': '#E6E8F0',
+        'dark-surface': '#141925',
+        'dark-surface-dim': '#0B0E16',
+        'dark-surface-bright': '#262D3D',
+        'dark-surface-container-lowest': '#0B0E16',
+        'dark-surface-container-low': '#181E2C',
+        'dark-surface-container': '#1E2536',
+        'dark-surface-container-high': '#252D40',
+        'dark-surface-container-highest': '#2E374D',
+        'dark-on-surface': '#E6E8F0',
+        'dark-surface-variant': '#2E374D',
+        'dark-on-surface-variant': '#B8BFD3',
+        'dark-outline': '#8D94A8',
+        'dark-outline-variant': '#2B3347',
+        'dark-inverse-surface': '#E6E8F0',
+        'dark-inverse-on-surface': '#191B23',
+        'dark-inverse-primary': '#004AC6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../shared.css">
+</head>
+<body data-dashboard-role="teacher" class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary/20 dark:selection:bg-dark-primary/20">
+
+  <div class="min-h-[1024px] flex bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Drawer Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-light-on-surface/40 dark:bg-dark-surface-dim/70 hidden lg:hidden transition-opacity duration-surface-enter" aria-hidden="true"></div>
+
+    <!-- Left Persistent Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-[260px] bg-light-surface dark:bg-dark-surface border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col min-h-[1024px] -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-[1024px] transition-transform duration-surface-enter ease-surface-enter shrink-0" aria-label="Navigation principale" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-screen">
+      
+      <!-- Sidebar Brand Header -->
+      <div class="h-16 px-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm shrink-0">
+        <a href="#dashboard" class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-9 h-9 rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary flex items-center justify-center shrink-0">
+            <img src="../assets/dropcours-mark.svg" width="20" height="20" alt="">
+          </div>
+          <div class="sidebar-label min-w-0">
+            <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface block leading-tight">DropCours</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate" data-i18n="tagline">Apprendre. Pratiquer. Progresser.</span>
+          </div>
+        </a>
+        <button id="collapse-sidebar-btn" type="button" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change" aria-label="Réduire le menu">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+        <button id="close-drawer-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" aria-label="Fermer le menu">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav class="flex-1 overflow-y-auto px-gutter-sm py-gutter-md flex flex-col gap-gutter-lg">
+        <!-- MAIN MENU -->
+        <div class="flex flex-col gap-gutter-xs">
+          <p class="sidebar-label px-gutter-sm pb-gutter-xs font-label text-label-sm uppercase tracking-wider text-light-outline dark:text-dark-outline" data-i18n="nav_main_label">Menu principal</p>
+          
+          <a href="#dashboard" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-secondary-container/70 dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary font-label text-label-lg transition-colors duration-state-change" aria-current="page">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_dashboard">Tableau de bord</span>
+          </a>
+
+          <a href="#courses" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="book-open" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_courses">Mes cours</span>
+          </a>
+
+          <a href="#modules" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="layers" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_modules">Modules &amp; Leçons</span>
+          </a>
+
+          <a href="#resources" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="folder-open" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_resources">Ressources</span>
+          </a>
+
+          <a href="#quizzes" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="help-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_quizzes">Exercices &amp; Quiz</span>
+          </a>
+
+          <a href="#assessments" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_assessments">Évaluations</span>
+          </a>
+
+          <a href="#students" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_students">Mes étudiants</span>
+          </a>
+
+          <a href="#progress" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="trending-up" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_progress">Progression</span>
+          </a>
+
+          <a href="#messages" class="nav-item flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm min-w-0">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="sidebar-label truncate" data-i18n="nav_messages">Messages</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm tabular-nums">3</span>
+          </a>
+
+          <a href="#notifications" class="nav-item flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm min-w-0">
+              <i data-lucide="bell" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="sidebar-label truncate" data-i18n="nav_notifications">Notifications</span>
+            </span>
+            <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm tabular-nums">5</span>
+          </a>
+        </div>
+
+        <!-- ACCOUNT MENU -->
+        <div class="flex flex-col gap-gutter-xs pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <p class="sidebar-label px-gutter-sm pb-gutter-xs font-label text-label-sm uppercase tracking-wider text-light-outline dark:text-dark-outline" data-i18n="nav_account_label">Compte</p>
+
+          <a href="#profile" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="user-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_profile">Mon profil</span>
+          </a>
+
+          <a href="#settings" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_settings">Paramètres</span>
+          </a>
+
+          <a href="#support" class="nav-item flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors duration-state-change">
+            <i data-lucide="life-buoy" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-i18n="nav_support">Aide &amp; Support</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="open-drawer-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" aria-label="Ouvrir le menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface truncate" data-i18n="page_title">Tableau de bord</h1>
+          </div>
+        </div>
+
+        <!-- Global Search (Desktop & Tablet) -->
+        <div class="hidden md:block flex-1 max-w-md">
+          <label class="relative flex items-center" data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon">
+            <span aria-hidden="true" class="absolute left-3 text-light-outline dark:text-dark-outline pointer-events-none flex items-center">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input id="global-search" type="search" data-i18n-placeholder="search_placeholder" placeholder="Rechercher un cours, un étudiant..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary focus:bg-light-surface dark:focus:bg-dark-surface transition-colors duration-state-change">
+          </label>
+        </div>
+
+        <!-- Right Toolbar Controls -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- Language Selector FR / EN -->
+          <div class="inline-flex items-center rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-0.5" role="group" aria-label="Sélecteur de langue">
+            <button id="lang-fr-btn" type="button" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-primary shadow-sm transition-colors duration-state-change">FR</button>
+            <button id="lang-en-btn" type="button" class="px-gutter-sm py-1 rounded-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">EN</button>
+          </div>
+
+          <!-- Light / Dark Mode Toggle -->
+          <button id="theme-toggle-btn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Changer de thème" class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block" aria-hidden="true"></i>
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden" aria-hidden="true"></i>
+          </button>
+
+          <!-- Notification Bell with Unread Dot -->
+          <div class="relative">
+            <button id="notif-btn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Notifications non lues" class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-light-error dark:bg-dark-error ring-2 ring-light-surface dark:ring-dark-surface"></span>
+            </button>
+            <!-- Notification Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-gutter-sm w-80 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-lg p-gutter-md z-50">
+              <div class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-i18n="notif_title">Notifications récentes</span>
+                <span class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-i18n="notif_unread">5 non lues</span>
+              </div>
+              <div class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant mt-gutter-xs">
+                <div class="py-gutter-sm">
+                  <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-i18n="notif_1">Camille Laurent s&#39;est inscrite à Architecture React.</p>
+                  <span class="font-body text-label-sm text-light-outline dark:text-dark-outline" data-i18n="time_5m">Il y a 5 min</span>
+                </div>
+                <div class="py-gutter-sm">
+                  <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-i18n="notif_2">Quiz #4 soumis par 12 étudiants.</p>
+                  <span class="font-body text-label-sm text-light-outline dark:text-dark-outline" data-i18n="time_1h">Il y a 1 h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Teacher Profile Dropdown -->
+          <div class="relative">
+            <button id="profile-btn" type="button" class="flex items-center gap-gutter-sm pl-gutter-xs pr-gutter-sm py-1 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAfdSbYj6sfieMlexNhf0K5110dEZ4G-mXb1_ZJyS2q6B5-taJHpPVcV8QokxYTwd3xo1uvE2ueYDDpYXskVCavLxQ3CtHMlxWP2FKC3ainmYWKSNDxtK3OCV2gNatOYVANbp04JJvROr8YyZd5w3EsbGB6XhFR444qTldxNUTpigLXukp1ZLz6JmKCzKhPx6198j2Ymj986SRAV110aDmwgyFWUvYqBLZ02EZJdqHFSLxKpOeTEHE" alt="Marc-Antoine Dubois" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+              <div class="hidden sm:block text-left">
+                <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface block leading-tight">Marc-Antoine Dubois</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block leading-tight" data-i18n="teacher_role">Formateur Principal</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-light-outline dark:text-dark-outline hidden sm:block" aria-hidden="true"></i>
+            </button>
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-gutter-sm w-52 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-lg py-gutter-xs z-50">
+              <a href="#profile" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <i data-lucide="user-circle" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="nav_profile">Mon profil</span>
+              </a>
+              <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="nav_settings">Paramètres</span>
+              </a>
+              <div class="border-t border-light-outline-variant dark:border-dark-outline-variant my-gutter-xs"></div>
+              <button type="button" class="w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm font-body text-body-md text-light-error dark:text-dark-error hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="logout">Déconnexion</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <main class="flex-1 p-gutter-md md:p-gutter-lg lg:p-gutter-xl max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Welcome Section -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-primary dark:text-dark-primary" data-i18n="current_date">Mercredi 2 décembre 2026</span>
+            <h2 class="font-headline text-display-md-mobile lg:text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-i18n="welcome_title">Bonjour, Marc-Antoine</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose" data-i18n="welcome_subtitle">
+              Vos cohortes progressent bien cette semaine. Voici l&#39;aperçu de vos cours et de vos étudiants.
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button id="open-create-course-btn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-opacity duration-state-change">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg" data-i18n="btn_create_course">Créer un cours</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4 KPI Statistics Cards -->
+        <section aria-label="Statistiques principales" class="flex flex-col gap-gutter-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md lg:gap-gutter-lg items-stretch">
+            <!-- Card 1: Total Courses -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div>
+                  <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_total_courses">Total des cours</p>
+                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">18</h3>
+                </div>
+                <div class="w-10 h-10 rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+                  <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+                </div>
+              </header>
+              <p class="font-body text-body-sm text-success tabular-nums" data-design-text-token="body-sm" data-i18n="kpi_courses_delta">+2 ajoutés ce mois-ci</p>
+            </article>
+
+            <!-- Card 2: Total Students -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div>
+                  <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_total_students">Total étudiants</p>
+                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">1 248</h3>
+                </div>
+                <div class="w-10 h-10 rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+                  <i data-lucide="users" class="w-5 h-5" aria-hidden="true"></i>
+                </div>
+              </header>
+              <p class="font-body text-body-sm text-success tabular-nums" data-design-text-token="body-sm" data-i18n="kpi_students_delta">+14,2% vs mois dernier</p>
+            </article>
+
+            <!-- Card 3: Published Courses -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div>
+                  <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_published">Cours publiés</p>
+                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">14</h3>
+                </div>
+                <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                  <i data-lucide="check-circle-2" class="w-5 h-5" aria-hidden="true"></i>
+                </div>
+              </header>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm" data-i18n="kpi_published_sub">77,8% du catalogue actif</p>
+            </article>
+
+            <!-- Card 4: Draft Courses -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div>
+                  <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_drafts">Brouillons</p>
+                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">4</h3>
+                </div>
+                <div class="w-10 h-10 rounded bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                  <i data-lucide="file-edit" class="w-5 h-5" aria-hidden="true"></i>
+                </div>
+              </header>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm" data-i18n="kpi_drafts_sub">2 prêts pour relecture</p>
+            </article>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right" data-i18n="demo_notice">Données de démonstration</p>
+        </section>
+
+        <!-- Analytics Section: Enrollment Line Chart + Course Performance -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Student Enrollment Chart -->
+          <article class="xl:col-span-8 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-i18n="chart_title">Évolution des inscriptions</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="chart_subtitle">Nouvelles inscriptions étudiantes sur la période sélectionnée</p>
+              </div>
+              <div class="inline-flex items-center rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-0.5 self-start sm:self-auto" role="group" aria-label="Période">
+                <button type="button" data-range="7d" class="range-btn px-gutter-sm py-1 rounded-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-i18n="range_7d">7j</button>
+                <button type="button" data-range="30d" class="range-btn px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-primary shadow-sm transition-colors" data-i18n="range_30d">30j</button>
+                <button type="button" data-range="3m" class="range-btn px-gutter-sm py-1 rounded-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-i18n="range_3m">3m</button>
+                <button type="button" data-range="1y" class="range-btn px-gutter-sm py-1 rounded-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-i18n="range_1y">1an</button>
+              </div>
+            </header>
+            <div class="relative w-full h-64 sm:h-72">
+              <canvas id="enrollmentChart"></canvas>
+            </div>
+          </article>
+
+          <!-- Course Performance Progress -->
+          <article class="xl:col-span-4 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header>
+              <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-i18n="perf_title">Performance des cours</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="perf_subtitle">Taux de complétion moyen</p>
+            </header>
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Architecture React &amp; TypeScript</span>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">86%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 86%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Python pour la Data Science</span>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">79%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 79%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">API REST avec Node.js</span>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">72%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 72%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">UI/UX Design System</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">64%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                  <div class="h-full rounded-full bg-light-secondary dark:bg-dark-secondary" style="width: 64%"></div>
+                </div>
+              </div>
+            </div>
+            <footer class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="perf_avg">Moyenne globale : 75,3%</span>
+              <a href="#progress" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-i18n="view_details">Voir les détails</a>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Bottom Grid: Recent Courses Table (8 cols) + Recent Activity (4 cols) -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Recent Courses Table -->
+          <article class="xl:col-span-8 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-sm overflow-hidden">
+            <div class="p-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-i18n="recent_courses_title">Cours récents</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="recent_courses_subtitle">Gérez vos formations actives et vos brouillons</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <div class="relative">
+                  <span aria-hidden="true" class="absolute left-3 top-1/2 -translate-y-1/2 text-light-outline dark:text-dark-outline pointer-events-none flex items-center">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                  </span>
+                  <input id="course-table-search" type="search" data-i18n-placeholder="filter_search" placeholder="Filtrer les cours..." class="pl-9 pr-gutter-sm py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary w-44 sm:w-52">
+                </div>
+                <select id="course-status-filter" aria-laberia-label="Filtrer par statut" class="px-gutter-sm py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <option value="all" data-i18n="filter_all">Tous les statuts</option>
+                  <option value="published" data-i18n="status_published">Publié</option>
+                  <option value="draft" data-i18n="status_draft">Brouillon</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse" data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive">
+                <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="col_title">Titre du cours</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hidden sm:table-cell" data-i18n="col_category">Catégorie</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="col_students">Étudiants</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="col_status">Statut</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hidden md:table-cell" data-i18n="col_updated">Mise à jour</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-right" data-i18n="col_actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="courses-table-body" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty State (Hidden by default) -->
+            <div id="courses-empty-state" class="hidden p-gutter-xl text-center flex-col items-center gap-gutter-sm">
+              <div class="w-12 h-12 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-outline dark:text-dark-outline flex items-center justify-center mx-auto">
+                <i data-lucide="search-x" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-i18n="empty_title">Aucun cours trouvé</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="empty_desc">Essayez de modifier vos critères de recherche ou de filtre.</p>
+            </div>
+
+            <!-- Pagination Footer -->
+            <footer class="px-gutter-lg py-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <span id="pagination-info" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">1–4 sur 6</span>
+              <div class="flex items-center gap-gutter-xs">
+                <button id="prev-page-btn" type="button" class="px-gutter-sm py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low disabled:bg-light-surface-container-low dark:disabled:bg-dark-surface-container-low disabled:text-light-on-surface-variant dark:disabled:text-dark-on-surface-variant disabled:cursor-not-allowed" data-i18n="btn_prev">Précédent</button>
+                <button id="next-page-btn" type="button" class="px-gutter-sm py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low disabled:bg-light-surface-container-low dark:disabled:bg-dark-surface-container-low disabled:text-light-on-surface-variant dark:disabled:text-dark-on-surface-variant disabled:cursor-not-allowed" data-i18n="btn_next">Suivant</button>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Recent Activity Timeline -->
+          <article class="xl:col-span-4 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-i18n="activity_title">Activité récente</h3>
+              <span class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-i18n="activity_live">Aujourd&#39;hui</span>
+            </header>
+
+            <ul class="flex flex-col gap-gutter-md">
+              <li class="flex items-start gap-gutter-sm">
+                <div class="w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-i18n="act_1">
+                    <strong>Camille Laurent</strong> s&#39;est inscrite au cours <em>Architecture React &amp; TypeScript</em>.
+                  </p>
+                  <span class="font-body text-body-sm text-light-outline dark:text-dark-outline" data-i18n="time_5m">Il y a 5 min</span>
+                </div>
+              </li>
+
+              <li class="flex items-start gap-gutter-sm">
+                <div class="w-8 h-8 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-i18n="act_2">
+                    <strong>Youssef Benali</strong> a terminé la leçon <em>Hooks avancés &amp; Performance</em>.
+                  </p>
+                  <span class="font-body text-body-sm text-light-outline dark:text-dark-outline" data-i18n="time_32m">Il y a 32 min</span>
+                </div>
+              </li>
+
+              <li class="flex items-start gap-gutter-sm">
+                <div class="w-8 h-8 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="file-check-2" class="w-4 h-4" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-i18n="act_3">
+                    <strong>Sarah Moreau</strong> a soumis le quiz <em>Modélisation SQL</em> (18/20).
+                  </p>
+                  <span class="font-body text-body-sm text-light-outline dark:text-dark-outline" data-i18n="time_1h">Il y a 1 h</span>
+                </div>
+              </li>
+
+              <li class="flex items-start gap-gutter-sm">
+                <div class="w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-i18n="act_4">
+                    Le cours <em>Python pour la Data Science</em> a été mis à jour.
+                  </p>
+                  <span class="font-body text-body-sm text-light-outline dark:text-dark-outline" data-i18n="time_3h">Il y a 3 h</span>
+                </div>
+              </li>
+            </ul>
+          </article>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Course Modal -->
+  <div id="create-course-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-light-on-surface/50 dark:bg-dark-surface-dim/80" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-xl overflow-hidden">
+      <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+        <h3 id="modal-title" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-i18n="modal_create_title">Créer un nouveau cours</h3>
+        <button id="close-modal-btn" type="button" class="w-8 h-8 rounded flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" aria-label="Fermer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </header>
+      <form id="create-course-form" class="p-gutter-lg flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-i18n="form_course_title">Titre du cours</span>
+          <input id="new-course-title" type="text" required data-i18n-placeholder="form_course_placeholder" placeholder="Ex: Maîtriser Docker et Kubernetes" class="px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-i18n="col_category">Catégorie</span>
+            <select id="new-course-category" class="px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+              <option value="Développement Web">Développement Web</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Design UI/UX">Design UI/UX</option>
+              <option value="DevOps &amp; Cloud">DevOps &amp; Cloud</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-i18n="col_status">Statut</span>
+            <select id="new-course-status" class="px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+              <option value="draft" data-i18n="status_draft">Brouillon</option>
+              <option value="published" data-i18n="status_published">Publié</option>
+            </select>
+          </label>
+        </div>
+        <footer class="pt-gutter-sm flex items-center justify-end gap-gutter-sm">
+          <button id="cancel-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-i18n="btn_cancel">Annuler</button>
+          <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90" data-i18n="btn_save_course">Enregistrer le cours</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script src="../shared.js"></script>
+  <script src="../data.js"></script>
+  <script src="../studio.js"></script>
+  <script src="../insights.js"></script>
+  <script src="../admin.js"></script>
+  <script src="script.js"></script>
+</body></html>

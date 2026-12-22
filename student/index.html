@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Retrouvez vos formations et votre progression sur DropCours.">
+  <title data-i18n="page_title_dashboard">DropCours — Tableau de bord étudiant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-dashboard-role="student">
+  <div class="student-app" data-student-app data-student-page="overview">
+    <template id="student-page-content">
+      <section class="student-welcome" id="dashboard">
+        <div><span class="student-eyebrow" data-i18n="welcome_back">Ravi·e de vous retrouver</span><h2><span data-i18n="greeting">Bonjour</span> <span id="welcome-name">!</span></h2><p data-i18n="welcome_note">Suivez votre progression et retrouvez vos formations au même endroit.</p></div>
+        <a class="student-button primary" href="#formations"><span data-i18n="my_courses">Mes formations</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
+      </section>
+
+      <section class="student-stats" aria-label="Résumé de votre activité" data-i18n-aria-label="activity_summary">
+        <article class="student-stat"><span class="student-stat-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5V21m4-14h8m-8 4h8"/></svg></span><div><small data-i18n="courses_enrolled">Formations suivies</small><strong id="stat-enrollments">0</strong></div></article>
+        <article class="student-stat"><span class="student-stat-icon green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><div><small data-i18n="courses_completed">Formations terminées</small><strong id="stat-completed">0</strong></div></article>
+        <article class="student-stat"><span class="student-stat-icon violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><div><small data-i18n="lessons_completed">Leçons validées</small><strong id="stat-lessons">0</strong></div></article>
+        <article class="student-stat"><span class="student-stat-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span><div><small data-i18n="average_score">Moyenne des quiz</small><strong id="stat-average-score">—</strong></div></article>
+      </section>
+
+      <section id="progression" aria-label="Analyses de progression" data-i18n-aria-label="learning_analytics">
+        <div class="student-section-heading"><div><span class="student-eyebrow" data-i18n="analytics">Analyses</span><h2 data-i18n="progress_and_performance">Progression et résultats</h2></div></div>
+        <div class="student-analytics-grid">
+          <article class="student-panel">
+            <div class="student-panel-heading"><div><h3 data-i18n="progress_by_course">Progression par formation</h3><p data-i18n="progress_by_course_note">Avancement enregistré dans chaque formation.</p></div></div>
+            <div id="course-progress-list" class="student-progress-list"></div>
+          </article>
+          <article class="student-panel">
+            <div class="student-panel-heading"><div><h3 data-i18n="quiz_performance">Résultats des quiz</h3><p data-i18n="quiz_performance_note">Moyenne et dernières évaluations enregistrées.</p></div></div>
+            <div id="quiz-analytics" class="student-quiz-analytics"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="student-dashboard-grid">
+        <article class="student-panel student-table-panel" id="formations">
+          <div class="student-panel-heading"><div><span class="student-eyebrow" data-i18n="learning_path">Parcours d’apprentissage</span><h2 data-i18n="my_courses">Mes formations</h2></div></div>
+          <div class="student-table-wrap">
+            <table class="student-table">
+              <thead><tr><th scope="col" data-i18n="course">Formation</th><th scope="col" data-i18n="progress">Progression</th><th scope="col" data-i18n="last_lesson">Dernière leçon</th><th scope="col" data-i18n="status">Statut</th></tr></thead>
+              <tbody id="courses-table-body"></tbody>
+            </table>
+          </div>
+          <p id="enrolled-empty" class="student-empty" hidden></p>
+          <div class="student-available">
+            <div class="student-panel-heading"><div><h3 data-i18n="discover">À découvrir</h3><p data-i18n="discover_note">Explorez les autres formations publiées.</p></div><a href="../index.html#formations" data-i18n="view_catalog">Voir le catalogue</a></div>
+            <div id="available-courses" class="student-available-grid"></div>
+          </div>
+        </article>
+        <article class="student-panel" id="resultats">
+          <div class="student-panel-heading"><div><span class="student-eyebrow" data-i18n="assessments">Évaluations</span><h2 data-i18n="recent_results">Résultats récents</h2></div><a class="student-text-link" href="quizzes.html#results" data-i18n="view_quizzes">Voir les quiz</a></div>
+          <div id="quiz-results" class="student-results-list" aria-live="polite"></div>
+        </article>
+      </section>
+    </template>
+  </div>
+  <script src="../shared.js"></script>
+  <script src="../data.js"></script>
+  <script src="shell.js"></script>
+  <script src="../appearance.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

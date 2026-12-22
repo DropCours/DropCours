@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gérez votre profil étudiant DropCours.">
+  <title data-i18n="page_title_profile">DropCours — Mon profil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-dashboard-role="student">
+  <div class="student-app" data-student-app data-student-page="profile">
+    <template id="student-page-content">
+      <section class="student-panel">
+        <div class="student-section-heading"><div><span class="student-eyebrow" data-i18n="your_information">Vos informations</span><h2 data-i18n="my_profile">Mon profil</h2></div></div>
+        <form id="profile-form" class="student-profile-form" novalidate>
+          <label for="profile-name"><span data-i18n="full_name">Nom complet</span><input id="profile-name" name="name" type="text" minlength="2" maxlength="80" required></label>
+          <label for="profile-email"><span data-i18n="email_address">Adresse e-mail</span><input id="profile-email" name="email" type="email" readonly></label>
+          <div class="student-profile-actions"><p id="profile-message" role="status" aria-live="polite"></p><button class="student-button primary" type="submit" data-i18n="save_name">Enregistrer mon nom</button></div>
+        </form>
+      </section>
+      <p class="student-demo-disclaimer" data-i18n="demo_disclaimer">Espace de démonstration : les données et la session sont conservées dans le navigateur. Cela ne remplace pas un service d’authentification sécurisé.</p>
+    </template>
+  </div>
+  <script src="../shared.js"></script>
+  <script src="../data.js"></script>
+  <script src="shell.js"></script>
+  <script src="../appearance.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

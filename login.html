@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="page_title">DropCours — Connexion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="public.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="portal">
+    <div class="appearance-controls portal-appearance" role="group" aria-label="Préférences d’affichage" data-i18n-aria-label="appearance_preferences">
+      <button id="lang-fr-btn" type="button" data-language="fr" aria-pressed="true" aria-label="Français">FR</button>
+      <button id="lang-en-btn" type="button" data-language="en" aria-pressed="false" aria-label="English">EN</button>
+      <button id="theme-toggle-btn" class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer le thème" data-i18n-aria-label="theme_toggle" data-i18n-title="theme_toggle">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+    </div>
+    <div class="portal-brand"><span class="mark" aria-hidden="true"><img src="assets/dropcours-mark.svg" alt=""></span><div><strong>DropCours</strong><small data-i18n="platform_name">Plateforme de formation</small></div></div>
+    <div class="portal-card">
+      <h1 data-i18n="login_heading">Connexion</h1>
+      <p data-i18n="login_description">Connectez-vous pour accéder à votre espace Étudiant, Formateur ou Administration.</p>
+      <a class="portal-back" href="index.html" data-i18n="back_home">Retour à l’accueil public</a>
+
+      <div id="resume" class="resume" hidden></div>
+
+      <form id="login-form" novalidate>
+        <label class="field" for="email"><span data-i18n="email_address">Adresse e-mail</span>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </label>
+        <label class="field" for="password"><span data-i18n="password">Mot de passe</span>
+          <div class="pw">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="toggle-pw" aria-pressed="false" data-i18n="show_password">Afficher</button>
+          </div>
+        </label>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button class="submit" type="submit" data-i18n="submit_login">Se connecter</button>
+      </form>
+      <p class="register-prompt"><span data-i18n="no_account">Pas encore de compte ?</span> <a href="signup.html" data-i18n="create_student_account">Créer un compte étudiant</a></p>
+
+      <section class="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title" data-i18n="demo_accounts">Comptes de démonstration</h2>
+        <p data-i18n="demo_instruction">Cliquez sur un compte pour remplir le formulaire.</p>
+        <div id="demo-list" class="demo-list"></div>
+      </section>
+
+      <div class="portal-note" data-i18n="portal_disclaimer">Les comptes, les droits et les données sont simulés dans ce navigateur. En frontend seul, cette protection ne remplace pas une authentification serveur.</div>
+    </div>
+  </main>
+  <script src="shared.js"></script>
+  <script src="data.js"></script>
+  <script src="appearance.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

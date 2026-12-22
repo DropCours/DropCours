@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Consultez les quiz et résultats de vos formations DropCours.">
+  <title data-i18n="page_title_quizzes">DropCours — Quiz et résultats</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-dashboard-role="student">
+  <div class="student-app" data-student-app data-student-page="quizzes">
+    <template id="student-page-content">
+      <section class="student-panel" id="quizzes">
+        <div class="student-section-heading"><div><span class="student-eyebrow" data-i18n="assessments">Évaluations</span><h2 data-i18n="course_quizzes">Quiz des formations</h2><p data-i18n="quizzes_note">Consultez les évaluations et résultats déjà enregistrés.</p></div></div>
+        <div id="quizzes-list" class="student-quiz-list"></div>
+      </section>
+      <section class="student-panel" id="results">
+        <div class="student-section-heading"><div><span class="student-eyebrow" data-i18n="assessments">Évaluations</span><h2 data-i18n="recent_results">Résultats enregistrés</h2><p data-i18n="results_note">Historique des résultats de vos quiz.</p></div></div>
+        <div id="quiz-results" class="student-results-list" aria-live="polite"></div>
+      </section>
+    </template>
+  </div>
+  <script src="../shared.js"></script>
+  <script src="../data.js"></script>
+  <script src="shell.js"></script>
+  <script src="../appearance.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="page_title">DropCours — Créer un compte étudiant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="public.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="portal">
+    <div class="appearance-controls portal-appearance" role="group" aria-label="Préférences d’affichage" data-i18n-aria-label="appearance_preferences">
+      <button id="lang-fr-btn" type="button" data-language="fr" aria-pressed="true" aria-label="Français">FR</button>
+      <button id="lang-en-btn" type="button" data-language="en" aria-pressed="false" aria-label="English">EN</button>
+      <button id="theme-toggle-btn" class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer le thème" data-i18n-aria-label="theme_toggle" data-i18n-title="theme_toggle">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+    </div>
+    <div class="portal-brand"><span class="mark" aria-hidden="true"><img src="assets/dropcours-mark.svg" alt=""></span><div><strong>DropCours</strong><small data-i18n="platform_name">Plateforme de formation</small></div></div>
+    <section class="portal-card" aria-labelledby="signup-title">
+      <h1 id="signup-title" data-i18n="signup_heading">Créer mon compte</h1>
+      <p data-i18n="signup_description">Rejoignez DropCours et retrouvez vos formations et votre progression dans un espace étudiant.</p>
+      <a class="portal-back" href="index.html" data-i18n="back_home">← Retour à l’accueil public</a>
+      <form id="signup-form" novalidate>
+        <label class="field" for="signup-name"><span data-i18n="full_name">Nom complet</span>
+          <input id="signup-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required>
+        </label>
+        <label class="field" for="signup-email"><span data-i18n="email_address">Adresse e-mail</span>
+          <input id="signup-email" name="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="field" for="signup-password"><span data-i18n="password_min">Mot de passe (8 caractères minimum)</span>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label class="field" for="signup-confirm"><span data-i18n="confirm_password">Confirmer le mot de passe</span>
+          <input id="signup-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <p id="signup-error" class="form-error" role="alert" hidden></p>
+        <button class="submit" type="submit" data-i18n="create_student_account">Créer mon compte étudiant</button>
+      </form>
+      <p class="register-prompt"><span data-i18n="already_registered">Déjà inscrit·e ?</span> <a href="login.html" data-i18n="login">Se connecter</a></p>
+      <div class="portal-note" data-i18n="signup_disclaimer">Prototype de démonstration : le compte et le mot de passe sont conservés dans le stockage local de ce navigateur. Ce formulaire ne crée pas un compte sécurisé côté serveur.</div>
+    </section>
+  </main>
+  <script src="shared.js"></script>
+  <script src="data.js"></script>
+  <script src="appearance.js"></script>
+  <script src="signup.js"></script>
+</body>
+</html>
