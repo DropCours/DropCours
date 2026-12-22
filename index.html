@@ -1,172 +1,117 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="DropCours — Apprendre. Pratiquer. Progresser. Une plateforme d'apprentissage pratique des compétences numériques." />
-    <title>DropCours — Apprendre. Pratiquer. Progresser.</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <a class="skip-link" href="#main-content">Aller au contenu</a>
-
-    <header class="site-header" data-header>
-      <div class="container nav-wrap">
-        <a class="brand" href="#accueil" aria-label="DropCours, revenir à l'accueil">
-          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="brand-name">DROP<span>COURS</span></span>
-        </a>
-
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">
-          <span class="sr-only">Ouvrir le menu</span>
-          <span></span><span></span><span></span>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Apprenez la programmation à votre rythme avec DropCours : des parcours pratiques pour progresser vers le développement Fullstack.">
+  <title data-i18n="page_title">DropCours — Apprendre, pratiquer, progresser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="public.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#accueil" aria-label="DropCours, accueil" data-i18n-aria-label="brand_home">
+      <span class="brand-mark" aria-hidden="true"><img src="assets/dropcours-mark.svg" alt=""></span>
+      <span><strong>DropCours</strong><small data-i18n="brand_tagline">Apprendre, pratiquer, progresser</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="#parcours" data-i18n="nav_approach">Notre approche</a>
+      <a href="#formations" data-i18n="nav_courses">Formations</a>
+    </nav>
+    <div class="header-actions">
+      <div class="appearance-controls" role="group" aria-label="Préférences d’affichage" data-i18n-aria-label="appearance_preferences">
+        <button id="lang-fr-btn" type="button" data-language="fr" aria-pressed="true" aria-label="Français">FR</button>
+        <button id="lang-en-btn" type="button" data-language="en" aria-pressed="false" aria-label="English">EN</button>
+        <button id="theme-toggle-btn" class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer le thème" data-i18n-aria-label="theme_toggle" data-i18n-title="theme_toggle">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
         </button>
-
-        <nav class="main-nav" id="main-navigation" aria-label="Navigation principale">
-          <a class="nav-link is-active" href="#accueil">Accueil</a>
-          <a class="nav-link" href="#catalogue">Catalogue</a>
-          <a class="nav-link" href="#methode">Notre méthode</a>
-          <div class="nav-actions">
-            <a class="button button-ghost button-small" href="/connexion">Connexion</a>
-            <a class="button button-primary button-small" href="/connexion#inscription">S'inscrire <span aria-hidden="true">↗</span></a>
-          </div>
-        </nav>
       </div>
-    </header>
+      <a class="login-link" href="login.html" data-i18n="login">Connexion</a>
+      <a class="button button-small" href="signup.html" data-i18n="create_account">Créer un compte</a>
+    </div>
+  </header>
 
-    <main id="main-content">
-      <section class="hero section-grid" id="accueil">
-        <div class="container hero-inner">
-          <div class="hero-copy reveal">
-            <p class="eyebrow"><span class="eyebrow-dot"></span> La pratique au cœur de l'apprentissage</p>
-            <h1>Construisez les compétences qui <em>ouvrent</em> la suite.</h1>
-            <p class="hero-text">Apprenez les compétences numériques essentielles, pratiquez à votre rythme et avancez avec une méthode simple, claire et concrète.</p>
-            <div class="hero-actions">
-              <a class="button button-primary button-large" href="#catalogue">Explorer le catalogue <span aria-hidden="true">↗</span></a>
-              <a class="button button-link" href="#cta">Créer un compte <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="hero-note"><span class="note-line"></span> Apprendre. Pratiquer. Progresser.</div>
-          </div>
-
-          <div class="hero-visual reveal reveal-delay" aria-label="Illustration d'un parcours d'apprentissage numérique" role="img">
-            <div class="visual-orbit orbit-one"></div>
-            <div class="visual-orbit orbit-two"></div>
-            <div class="visual-glow"></div>
-            <div class="code-card">
-              <div class="code-card-top"><span class="window-dot dot-red"></span><span class="window-dot dot-yellow"></span><span class="window-dot dot-green"></span><span class="code-file">parcours.js</span></div>
-              <div class="code-lines" aria-hidden="true">
-                <span><b>01</b><i class="code-purple">const</i> parcours <i class="code-soft">=</i> <i class="code-blue">{</i></span>
-                <span><b>02</b>&nbsp;&nbsp;apprendre: <i class="code-green">true</i>,</span>
-                <span><b>03</b>&nbsp;&nbsp;pratiquer: <i class="code-green">true</i>,</span>
-                <span><b>04</b>&nbsp;&nbsp;progresser: <i class="code-green">true</i></span>
-                <span><b>05</b><i class="code-blue">}</i></span>
-              </div>
-              <div class="code-card-footer"><span class="status-pulse"></span> parcours en construction <span class="footer-arrow">↗</span></div>
-            </div>
-            <div class="float-card progress-card">
-              <div class="float-icon icon-route" aria-hidden="true">↗</div>
-              <div><strong>Votre parcours</strong><small>Avancer étape par étape</small></div>
-              <span class="mini-arrow">→</span>
-            </div>
-            <div class="float-card practice-card">
-              <div class="practice-check" aria-hidden="true">✓</div>
-              <div><strong>Passer à la pratique</strong><small>Le prochain geste compte</small></div>
-            </div>
-            <div class="visual-label label-learn">APPRENDRE</div>
-            <div class="visual-label label-grow">PROGRESSER</div>
-          </div>
+  <main id="accueil">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="hero_eyebrow">Apprendre le développement, étape par étape</span></span>
+        <h1><span class="hero-title-first" data-i18n="hero_title_first">Transformez votre curiosité en</span> <span data-i18n="hero_title_highlight">compétences concrètes.</span></h1>
+        <p data-i18n="hero_description">Progressez en programmation grâce à des parcours guidés, des notions expliquées clairement et de la pratique.</p>
+        <div class="hero-actions">
+          <a class="button" href="#formations"><span data-i18n="explore_courses">Explorer les formations</span><span aria-hidden="true">→</span></a>
+          <a class="text-link" href="signup.html" data-i18n="start_learning">Commencer à apprendre</a>
         </div>
-        <div class="hero-bottom container" aria-hidden="true"><span>Une méthode pensée pour avancer</span><div class="scroll-line"></div><span>↓</span></div>
-      </section>
-
-      <section class="principles section" id="principes">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="eyebrow">L'esprit DropCours</p>
-            <h2>Apprendre ne s'arrête pas<br /><span>à la théorie.</span></h2>
-            <p>Chaque étape est conçue pour transformer une nouvelle idée en compétence durable.</p>
-          </div>
-          <div class="principles-grid">
-            <article class="principle-card principle-blue reveal">
-              <div class="card-number">01</div>
-              <div class="principle-icon" aria-hidden="true"><span class="book-shape"></span></div>
-              <h3>Apprendre</h3>
-              <p>Acquérir de nouvelles connaissances avec des explications claires et accessibles.</p>
-              <span class="card-link">Comprendre d'abord <span aria-hidden="true">↗</span></span>
-            </article>
-            <article class="principle-card principle-light reveal reveal-delay-short">
-              <div class="card-number">02</div>
-              <div class="principle-icon icon-practice" aria-hidden="true"><span>⌘</span></div>
-              <h3>Pratiquer</h3>
-              <p>Appliquer ce que vous apprenez à travers des exercices et des situations concrètes.</p>
-              <span class="card-link">Faire pour retenir <span aria-hidden="true">↗</span></span>
-            </article>
-            <article class="principle-card principle-outline reveal reveal-delay">
-              <div class="card-number">03</div>
-              <div class="principle-icon icon-progress" aria-hidden="true"><span>↗</span></div>
-              <h3>Progresser</h3>
-              <p>Développer vos compétences pas à pas et garder une vision claire du chemin parcouru.</p>
-              <span class="card-link">Avancer avec confiance <span aria-hidden="true">↗</span></span>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="catalogue section section-soft" id="catalogue">
-        <div class="container catalogue-inner">
-          <div class="catalogue-copy reveal">
-            <p class="eyebrow">Un espace en devenir</p>
-            <h2>Catalogue</h2>
-            <p class="catalogue-lead">Cet espace est réservé aux cours, formations et ressources pédagogiques qui seront progressivement proposés sur DropCours.</p>
-            <div class="empty-status"><span class="status-pulse"></span> Le catalogue se construit avec soin</div>
-          </div>
-          <div class="catalogue-art reveal reveal-delay" aria-hidden="true">
-            <div class="shelf shelf-back"></div>
-            <div class="shelf shelf-front"></div>
-            <div class="book book-one"></div><div class="book book-two"></div><div class="book book-three"></div>
-            <div class="catalogue-orbit"></div>
-            <div class="catalogue-star star-one">✦</div><div class="catalogue-star star-two">·</div><div class="catalogue-star star-three">✦</div>
-            <div class="catalogue-label">RESSOURCES<br /><strong>À VENIR</strong></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="method section" id="methode">
-        <div class="container">
-          <div class="method-top reveal">
-            <div><p class="eyebrow">Notre méthode</p><h2>Un chemin clair.<br /><span>Des progrès visibles.</span></h2></div>
-            <p class="method-intro">Pas à pas, la plateforme vous accompagne de la découverte à l'autonomie, sans complexité inutile.</p>
-          </div>
-          <div class="method-steps">
-            <article class="method-step reveal"><div class="step-index">01</div><div class="step-line"></div><div><h3>Découvrez</h3><p>Explorez les ressources d'apprentissage et identifiez les sujets qui vous font avancer.</p></div><span class="step-arrow" aria-hidden="true">↗</span></article>
-            <article class="method-step reveal reveal-delay-short"><div class="step-index">02</div><div class="step-line"></div><div><h3>Apprenez & pratiquez</h3><p>Progressez à votre rythme en alternant compréhension, expérimentation et répétition.</p></div><span class="step-arrow" aria-hidden="true">↗</span></article>
-            <article class="method-step reveal reveal-delay"><div class="step-index">03</div><div class="step-line"></div><div><h3>Suivez votre progression</h3><p>Consolidez vos acquis et développez vos compétences étape par étape.</p></div><span class="step-arrow" aria-hidden="true">↗</span></article>
-          </div>
-        </div>
-      </section>
-
-      <section class="cta-section section" id="cta">
-        <div class="container">
-          <div class="cta-panel reveal">
-            <div class="cta-pattern" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-            <div class="cta-content"><p class="eyebrow eyebrow-light">Le prochain chapitre commence ici</p><h2>Prêt à apprendre<br /><em>autrement&nbsp;?</em></h2><p>Rejoignez DropCours et construisez votre progression, une pratique à la fois.</p><a class="button button-white button-large" href="/connexion#inscription">Rejoindre DropCours <span aria-hidden="true">↗</span></a></div>
-            <div class="cta-mark" aria-hidden="true"><span>DC</span><i></i><i></i><i></i></div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer" id="contact">
-      <div class="container footer-main">
-        <div class="footer-brand"><a class="brand brand-footer" href="#accueil"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">DROP<span>COURS</span></span></a><p>Une plateforme pour apprendre, pratiquer et progresser dans le numérique.</p></div>
-        <div class="footer-column"><h3>Explorer</h3><a href="#accueil">Accueil</a><a href="#catalogue">Catalogue</a><a href="#methode">Notre méthode</a></div>
-        <div class="footer-column"><h3>La plateforme</h3><a href="#principes">Notre approche</a><a href="#cta">Rejoindre DropCours</a></div>
-        <div class="footer-column footer-contact"><h3>Contact</h3><p>Les informations de contact seront bientôt disponibles.</p></div>
+        <div class="hero-note"><span class="note-check" aria-hidden="true">✓</span><span data-i18n="hero_note">Un parcours pensé pour avancer des bases vers le Fullstack.</span></div>
       </div>
-      <div class="container footer-bottom"><span>© <span data-year>2026</span> DropCours. Tous droits réservés.</span><span>Apprendre. Pratiquer. Progresser.</span></div>
-    </footer>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="code-window">
+          <div class="window-top"><span></span><span></span><span></span><b>votre-progression.js</b></div>
+          <div class="code-lines">
+            <p><i>01</i><span class="code-purple">const</span> parcours = <span class="code-green">"web"</span>;</p>
+            <p><i>02</i><span class="code-purple">while</span> (vous.pratiquez) {</p>
+            <p><i>03</i>&nbsp;&nbsp;vous.<span class="code-blue">progressez</span>();</p>
+            <p><i>04</i>}</p>
+          </div>
+          <div class="progress-float"><span class="progress-icon">↗</span><span><b data-i18n="progress_title">Chaque étape compte</b><small data-i18n="progress_note">Apprenez à votre rythme</small></span></div>
+        </div>
+        <div class="art-dot art-dot-one"></div><div class="art-dot art-dot-two"></div>
+      </div>
+    </section>
 
-    <div class="toast" role="status" aria-live="polite" aria-hidden="true"><span class="toast-dot"></span><span data-toast-message></span></div>
-    <script src="script.js"></script>
-  </body>
+    <section class="approach section-wrap" id="parcours">
+      <div class="section-heading">
+        <span class="eyebrow" data-i18n="approach_eyebrow">Une progression qui a du sens</span>
+        <h2 data-i18n="approach_title">Comprendre. Pratiquer. Construire.</h2>
+        <p data-i18n="approach_description">Un chemin d’apprentissage clair, conçu pour vous accompagner des fondamentaux aux projets Fullstack.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><h3 data-i18n="step_one_title">Apprenez les bases</h3><p data-i18n="step_one_description">Explorez les fondamentaux du web et de la programmation, à travers des leçons organisées par étapes.</p></article>
+        <article class="step-card"><span class="step-number">02</span><h3 data-i18n="step_two_title">Mettez en pratique</h3><p data-i18n="step_two_description">Renforcez votre compréhension avec des exercices guidés et des quiz de validation.</p></article>
+        <article class="step-card"><span class="step-number">03</span><h3 data-i18n="step_three_title">Suivez vos progrès</h3><p data-i18n="step_three_description">Retrouvez vos formations et votre avancement dans un espace étudiant personnel.</p></article>
+      </div>
+    </section>
+
+    <section class="catalog-section" id="formations">
+      <div class="section-wrap">
+        <div class="catalog-heading">
+          <div><span class="eyebrow" data-i18n="catalog_eyebrow">Le catalogue</span><h2 data-i18n="catalog_title">Choisissez votre prochaine étape.</h2><p data-i18n="catalog_description">Découvrez les formations publiées et trouvez un sujet qui vous motive.</p></div>
+          <a class="text-link" href="signup.html"><span data-i18n="create_my_account">Créer mon compte</span> <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="catalog-tools">
+          <label class="search-box"><span aria-hidden="true">⌕</span><span class="visually-hidden" data-i18n="search_course_label">Rechercher une formation</span><input id="course-search" type="search" placeholder="Rechercher une formation..." data-i18n-placeholder="search_course" autocomplete="off"></label>
+          <label class="filter-box"><span class="visually-hidden" data-i18n="filter_category_label">Filtrer par catégorie</span><select id="category-filter"><option value="" data-i18n="all_categories">Toutes les catégories</option></select></label>
+        </div>
+        <div id="course-grid" class="course-grid" aria-live="polite"></div>
+        <p id="catalog-empty" class="catalog-empty" data-i18n="catalog_empty" hidden>Aucune formation ne correspond à votre recherche.</p>
+      </div>
+    </section>
+
+    <section class="closing-cta section-wrap">
+      <div><span class="eyebrow" data-i18n="closing_eyebrow">Votre prochain pas commence ici</span><h2 data-i18n="closing_title">Prêt·e à vous lancer ?</h2><p data-i18n="closing_description">Créez votre espace étudiant pour retrouver votre progression et continuer à apprendre.</p></div>
+      <a class="button" href="signup.html"><span data-i18n="create_my_account">Créer mon compte</span> <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#accueil"><span class="brand-mark" aria-hidden="true"><img src="assets/dropcours-mark.svg" alt=""></span><span><strong>DropCours</strong><small data-i18n="brand_tagline">Apprendre, pratiquer, progresser</small></span></a>
+    <nav class="footer-links" aria-label="Navigation de pied de page" data-i18n-aria-label="footer_navigation">
+      <a href="terms.html" data-i18n="footer_terms">Conditions d’utilisation</a>
+      <a href="privacy.html" data-i18n="footer_privacy">Politique de confidentialité</a>
+      <a href="faq.html" data-i18n="footer_faq">FAQ</a>
+      <a href="pricing.html" data-i18n="footer_pricing">Tarification</a>
+      <a href="support.html" data-i18n="footer_support">Support</a>
+    </nav>
+    <span>© <span id="current-year"></span> DropCours</span>
+    <a href="login.html" data-i18n="login_to_space">Connexion à mon espace</a>
+  </footer>
+  <script src="shared.js"></script>
+  <script src="data.js"></script>
+  <script src="appearance.js"></script>
+  <script src="home.js"></script>
+</body>
 </html>

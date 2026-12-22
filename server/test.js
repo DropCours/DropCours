@@ -1,187 +1,236 @@
 // Vérifie les règles métier sur une base en mémoire : npm test
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { after, test } from "node:test";
 
 process.env.DB_FILE = ":memory:";
 process.env.PORT = "0";
-await import("./seed.js");
+for (const key of ["NODE_ENV", "SUPER_ADMIN_EMAIL", "SUPER_ADMIN_PASSWORD"]) delete process.env[key];
 const { server } = await import("./index.js");
-const { get, run } = await import("./db.js");
+const { get } = await import("./db.js");
 const { syncSuperAdminEmail } = await import("./auth.js");
+const { ACCOUNTS } = await import("./demo.js");
 if (!server.listening) await new Promise((resolve) => server.once("listening", resolve));
 after(() => server.close());
 
 const base = `http://localhost:${server.address().port}`;
 async function call(cookie, method, url, body) {
   const res = await fetch(base + url, {
-    method,
-    redirect: "manual",
+    method, redirect: "manual",
     headers: { cookie: cookie || "", "content-type": "application/json" },
     body: body && JSON.stringify(body),
   });
   const raw = await res.text();
   const json = res.headers.get("content-type")?.includes("json");
-  return { status: res.status, headers: res.headers, data: json ? JSON.parse(raw) : raw };
+  return { status: res.status, cookie: res.headers.get("set-cookie")?.split(";")[0], data: json ? JSON.parse(raw) : raw };
 }
-async function login(name, password = "dropcours-demo") {
-  const res = await call("", "POST", "/api/login", { email: `${name}@dropcours.test`, password });
-  assert.equal(res.status, 200);
-  return res.headers.get("set-cookie").split(";")[0];
+async function login(email, password) {
+  const res = await call("", "POST", "/api/login", { email, password });
+  assert.equal(res.status, 200, res.data.error);
+  return res.cookie;
 }
-const [boss, admin, teacher, student] = await Promise.all(["superadmin", "admin", "teacher", "student"].map((n) => login(n)));
-const status = async (...args) => (await call(...args)).status;
-const lesson = { module: "Bases", title: "Leçon", duration: 5, content: "## Titre\n<script>alert(1)</script><img src=x onerror=alert(1)>" };
-const course = { title: "Git", description: "Versionner son code.", category: "Outils", level: "Débutant" };
+// act(qui, espace)("action", ...paramètres) renvoie { status, data }
+const act = (cookie, space) => (name, ...args) => call(cookie, "POST", `/api/actions/${name}`, { space, args });
+const cookies = Object.fromEntries(await Promise.all(ACCOUNTS.map(async (a) => [a.role, await login(a.email, a.password)])));
+const student = act(cookies.student, "student"), teacher = act(cookies.teacher, "teacher");
+const admin = act(cookies.admin, "admin"), boss = act(cookies["super-admin"], "super-admin");
+const stateOf = async (cookie) => (await call(cookie, "GET", "/api/state")).data;
+const userId = (email) => get("SELECT id FROM users WHERE email = ?", email).id;
+const refused = async (promise, status, message) => { const r = await promise; assert.equal(r.status, status, message || r.data.error); assert.equal(r.data.ok, false); };
+const accepted = async (promise, message) => { const r = await promise; assert.equal(r.data.ok, true, message || r.data.error); return r.data; };
 
-test("chaque rôle reste dans son espace", async () => {
-  assert.equal(await status("", "GET", "/api/admin/stats"), 401);
-  assert.equal(await status(student, "GET", "/api/admin/stats"), 403);
-  assert.equal(await status(teacher, "GET", "/api/student/courses"), 403);
-  assert.equal(await status(admin, "GET", "/api/teacher/courses"), 403);
-  assert.equal((await call(student, "GET", "/super-admin")).headers.get("location"), "/student");
-  assert.equal((await call("", "GET", "/admin")).headers.get("location"), "/connexion");
+const course = { title: "Git pour débuter", category: "DevOps & Cloud", level: "Débutant", hours: 4, modules: 1, description: "Apprendre à versionner son code pas à pas avec Git." };
+const lesson = { title: "Premier commit", type: "text", minutes: 5, content: "Une leçon assez longue." };
+const quiz = { title: "Quiz", type: "quiz", minutes: 5, quiz: { passMark: 50, questions: [{ text: "Quelle commande ?", options: ["git commit", "", "git nope"], correct: 0, explain: "commit" }] } };
+async function draft() {
+  const { id } = await accepted(teacher("save", course));
+  const { id: module } = await accepted(teacher("addModule", id, "Bases"));
+  await accepted(teacher("saveLesson", id, module, null, lesson));
+  await accepted(teacher("saveLesson", id, module, null, quiz));
+  return { id, module };
+}
+async function publish() {
+  const { id } = await draft();
+  await accepted(teacher("submit", id));
+  await accepted(admin("forward", id));
+  await accepted(boss("approve", id));
+  return id;
+}
+const lessonsOf = (state, id) => state.catalog.find((c) => c.id === id).curriculum.flatMap((m) => m.lessons);
+
+test("le serveur et la base ne sont pas téléchargeables", async () => {
+  for (const url of ["/server/db.js", "/plateforme.db", "/package.json", "/.env", "/admin/../server/db.js", "/%2e%2e/package.json", "/admin/%2e%2e/server/db.js"]) {
+    assert.equal((await call("", "GET", url)).status, 404, url);
+  }
+  for (const url of ["/", "/login.html", "/shared.js", "/student/", "/super-admin/index.html", "/assets/dropcours-mark.svg"]) {
+    assert.equal((await call("", "GET", url)).status, 200, url);
+  }
 });
 
-test("le code serveur et la base ne sont pas accessibles", async () => {
-  for (const url of ["/server/db.js", "/dropcours.db", "/package.json", "/dashboards/../server/db.js"]) {
-    assert.equal(await status("", "GET", url), 404);
-  }
+test("chacun agit seulement dans ses espaces", async () => {
+  await refused(act("", "admin")("approve", 1), 401);
+  await refused(act(cookies.student, "super-admin")("setRole", 2, "admin"), 403);
+  await refused(act(cookies.teacher, "admin")("forward", 1), 403);
+  await refused(act(cookies.admin, "super-admin")("approve", 1), 403);
+  await refused(admin("setRole", userId("etudiant@dropcours.demo"), "admin"), 403);
+  await refused(student("constructor"), 404);
+});
+
+test("chacun ne reçoit que les données auxquelles il a droit", async () => {
+  const visitor = await stateOf("");
+  assert.ok(visitor.catalog.length && visitor.catalog.every((c) => c.status === "approved" && !c.curriculum.length && !c.ownerEmail));
+  assert.equal(visitor.directory.length + visitor.learners.length, 0);
+  const s = await stateOf(cookies.student);
+  assert.deepEqual(s.learners.map((l) => l.email), ["etudiant@dropcours.demo"]);
+  assert.equal(s.directory.length + s.auditLog.length + Object.keys(s.access).length, 0);
+  const quizzes = s.catalog.flatMap((c) => c.curriculum.flatMap((m) => m.lessons)).filter((l) => l.quiz);
+  assert.ok(quizzes.length && quizzes.every((l) => l.quiz.questions.every((q) => q.correct === undefined && q.explain === undefined)), "réponses cachées");
+  const t = await stateOf(cookies.teacher);
+  assert.ok(t.catalog.every((c) => c.ownerEmail === "marc-antoine.dubois@dropcours.demo"));
+  const a = await stateOf(cookies.admin);
+  assert.ok(a.catalog.every((c) => c.status !== "draft") && !a.auditLog.length);
+  for (const state of [visitor, s, t, a, await stateOf(cookies["super-admin"])]) assert.doesNotMatch(JSON.stringify({ ...state, demoAccounts: [] }), /\$2[aby]\$/, "aucun mot de passe");
 });
 
 test("l'inscription publique crée toujours un étudiant", async () => {
-  const res = await call("", "POST", "/api/register", { name: "Eve", email: "eve@dropcours.test", password: "motdepasse", role: "super_admin" });
-  assert.equal(res.status, 201);
-  assert.equal(get("SELECT role FROM users WHERE email = 'eve@dropcours.test'").role, "student");
-  assert.equal(await status("", "POST", "/api/register", { name: "Eve", email: "EVE@dropcours.test", password: "motdepasse" }), 409);
+  const res = await call("", "POST", "/api/register", { name: "Eve Test", email: "Eve@test.fr", password: "motdepasse", role: "super-admin" });
+  assert.equal(res.data.state.session.role, "student");
+  assert.equal((await call("", "POST", "/api/register", { name: "Eve Test", email: "eve@test.fr", password: "motdepasse" })).status, 409);
+  assert.equal((await call("", "POST", "/api/register", { name: "Court", email: "court@test.fr", password: "abc" })).status, 400);
 });
 
-test("le super-admin ne crée pas de compte, il change les rôles", async () => {
-  const account = { name: "Nouveau", email: "nouveau@dropcours.test", password: "motdepasse", role: "student" };
-  for (const role of ["admin", "teacher", "student"]) {
-    assert.equal(await status(boss, "POST", "/api/admin/users", { ...account, role }), 403);
-  }
-  assert.equal(await status(admin, "POST", "/api/admin/users", { ...account, role: "admin" }), 403);
-  const { id } = (await call(admin, "POST", "/api/admin/users", account)).data;
-  const url = `/api/super-admin/users/${id}`;
-  const session = await login("nouveau", "motdepasse");
-
-  assert.equal(await status(admin, "PATCH", `${url}/role`, { role: "admin" }), 403);
-  assert.equal(await status(boss, "PATCH", `${url}/role`, { role: "super_admin" }), 400);
-  assert.equal(await status(boss, "PATCH", `${url}/role`, { role: "admin" }), 204);
-  assert.equal(await status(session, "GET", "/api/me"), 401, "doit se reconnecter");
-  assert.equal(await status(await login("nouveau", "motdepasse"), "GET", "/api/admin/stats"), 200);
-  assert.equal(await status(admin, "PATCH", `/api/admin/users/${id}`, { active: false }), 403, "un admin ne gère pas un admin");
-  assert.equal(await status(admin, "DELETE", url), 403);
-  assert.equal(await status(boss, "DELETE", url), 204);
+test("un cours passe par l'admin, puis par le super-admin", async () => {
+  await refused(teacher("save", { ...course, title: "Cours vide" }, null, true), 400, "un cours vide n'est pas soumis");
+  assert.equal(get("SELECT COUNT(*) AS n FROM courses WHERE title = 'Cours vide'").n, 0, "rien n'est enregistré à moitié");
+  const { id, module } = await draft();
+  await refused(admin("forward", id), 409);
+  await accepted(teacher("submit", id));
+  await refused(teacher("save", course, id), 409, "verrouillé en validation");
+  await refused(teacher("saveLesson", id, module, null, lesson), 409);
+  await refused(admin("requestChanges", id, "court"), 400, "motif obligatoire");
+  await accepted(admin("requestChanges", id, "Ajoutez une introduction."));
+  await refused(boss("approve", id), 409);
+  await accepted(teacher("submit", id));
+  await accepted(admin("forward", id));
+  await refused(admin("forward", id), 409);
+  await accepted(boss("approve", id));
+  await refused(teacher("remove", id), 403);
+  const steps = (await stateOf(cookies.teacher)).catalog.find((c) => c.id === id).history.map((h) => h.action);
+  assert.deepEqual(steps, ["create", "submit", "changes", "resubmit", "forward", "approve"]);
 });
 
-test("personne ne peut modifier le super-admin", async () => {
-  assert.equal(await status(boss, "PATCH", "/api/super-admin/users/1/role", { role: "student" }), 404);
-  assert.equal(await status(boss, "DELETE", "/api/super-admin/users/1"), 404);
-  assert.equal(await status(boss, "PATCH", "/api/admin/users/1", { active: false }), 403);
+test("un formateur ne touche pas aux cours d'un autre", async () => {
+  const other = get("SELECT id FROM courses WHERE owner_id = ?", userId("karim.benali@dropcours.demo")).id;
+  await refused(teacher("save", course, other), 403);
+  await refused(teacher("remove", other), 403);
+  await refused(teacher("addModule", other, "Intrus"), 403);
 });
 
-test("un enseignant qui a des cours ne change pas de rôle et n'est pas supprimé", async () => {
-  const { id } = get("SELECT id FROM users WHERE email = 'teacher@dropcours.test'");
-  assert.equal(await status(boss, "PATCH", `/api/super-admin/users/${id}/role`, { role: "student" }), 409);
-  assert.equal(await status(boss, "DELETE", `/api/super-admin/users/${id}`), 409);
+test("l'étudiant s'inscrit, lit, passe le quiz et progresse", async () => {
+  const { id: hidden } = await draft();
+  await refused(student("enroll", hidden), 409, "cours non publié");
+  const id = await publish();
+  await refused(student("finishLesson", id, "x"), 403, "inscription requise");
+  await refused(teacher("enroll", id), 403);
+  const { state } = await accepted(student("enroll", id));
+  await accepted(student("enroll", id), "s'inscrire deux fois ne change rien");
+  const [text, evaluation] = lessonsOf(state, id);
+  const progress = (s) => s.progress.find((p) => p.courseId === id).progress;
+  assert.equal(progress((await accepted(student("finishLesson", id, text.id))).state), 50);
+  await refused(student("finishLesson", id, evaluation.id), 400, "un quiz se passe");
+  await refused(student("submitQuiz", id, evaluation.id, []), 400);
+  await refused(student("submitQuiz", id, evaluation.id, [9]), 400);
+  const failed = await accepted(student("submitQuiz", id, evaluation.id, [1]));
+  assert.deepEqual([failed.score, failed.passed, progress(failed.state)], [0, false, 50]);
+  const passed = await accepted(student("submitQuiz", id, evaluation.id, [0]));
+  assert.deepEqual([passed.score, passed.passed, progress(passed.state)], [100, true, 100]);
+  assert.equal(progress(await stateOf(cookies.teacher)), 100, "visible par le formateur");
 });
 
-test("seul le super-admin modifie ou supprime n'importe quel cours", async () => {
-  const { id } = (await call(teacher, "POST", "/api/teacher/courses", course)).data;
-  const url = `/api/super-admin/courses/${id}`;
-  const lessonId = (await call(boss, "POST", `${url}/lessons`, lesson)).data.id;
-  assert.equal(await status(boss, "GET", `/api/admin/courses/${id}`), 200, "il voit aussi les brouillons");
-  await call(teacher, "POST", `/api/teacher/courses/${id}/submit`);
-  await call(admin, "POST", `/api/admin/courses/${id}/publish`);
-  await call(student, "POST", `/api/student/courses/${id}/enroll`);
-  await call(student, "PUT", `/api/student/lessons/${lessonId}/done`);
-
-  const change = { ...course, title: "Git avancé", teacher: "teacher@dropcours.test" };
-  assert.equal(await status(admin, "PUT", url, change), 403);
-  assert.equal(await status(boss, "PUT", url, { ...change, teacher: "student@dropcours.test" }), 400);
-  assert.equal(await status(boss, "PUT", url, change), 204, "même publié");
-  assert.equal(get("SELECT title FROM courses WHERE id = ?", id).title, "Git avancé");
-  assert.equal(await status(boss, "PUT", `/api/super-admin/lessons/${lessonId}`, { ...lesson, title: "Revue" }), 204);
-  assert.equal(await status(boss, "DELETE", `/api/super-admin/lessons/${lessonId}`), 409, "dernière leçon d'un cours publié");
-  assert.equal(await status(admin, "DELETE", url), 403);
-  assert.equal(await status(boss, "DELETE", url), 204);
-  assert.equal(get("SELECT COUNT(*) AS n FROM enrollments WHERE course_id = ?", id).n, 0);
-  assert.equal(get("SELECT COUNT(*) AS n FROM completions WHERE lesson_id = ?", lessonId).n, 0);
+test("le super-admin change les rôles et ne crée aucun compte", async () => {
+  await refused(boss("createUser", {}), 404);
+  const { id } = (await call("", "POST", "/api/register", { name: "Futur Admin", email: "futur@test.fr", password: "motdepasse" })) && get("SELECT id FROM users WHERE email = 'futur@test.fr'");
+  const session = await login("futur@test.fr", "motdepasse");
+  await refused(boss("setRole", id, "super-admin"), 400);
+  await accepted(boss("setRole", id, "admin"));
+  assert.equal((await stateOf(session)).session, null, "doit se reconnecter");
+  const again = await stateOf(await login("futur@test.fr", "motdepasse"));
+  assert.equal(again.session.role, "admin");
+  await accepted(boss("setActive", id, false));
+  assert.equal((await call("", "POST", "/api/login", { email: "futur@test.fr", password: "motdepasse" })).status, 403, "compte suspendu");
+  await accepted(boss("deleteUser", id));
+  assert.equal(get("SELECT 1 FROM users WHERE id = ?", id), undefined);
 });
 
-test("supprimer un étudiant efface ses inscriptions et sa progression", async () => {
-  const { id } = (await call(admin, "POST", "/api/admin/users", { name: "Léa", email: "lea@dropcours.test", password: "motdepasse", role: "student" })).data;
-  const lea = await login("lea", "motdepasse");
-  const target = get("SELECT l.id, l.course_id FROM lessons l JOIN courses c ON c.id = l.course_id WHERE c.status = 'published' LIMIT 1");
-  await call(lea, "POST", `/api/student/courses/${target.course_id}/enroll`);
-  assert.equal(await status(lea, "PUT", `/api/student/lessons/${target.id}/done`), 204);
-  assert.equal(await status(boss, "DELETE", `/api/super-admin/users/${id}`), 204);
-  assert.equal(await status(lea, "GET", "/api/me"), 401);
-  assert.equal(get("SELECT COUNT(*) AS n FROM completions WHERE student_id = ?", id).n, 0);
+test("le super-admin et un formateur qui a des cours sont protégés", async () => {
+  const self = userId("claire.lefevre@dropcours.demo"), owner = userId("marc-antoine.dubois@dropcours.demo");
+  for (const action of [["setRole", self, "student"], ["setActive", self, false], ["deleteUser", self]]) await refused(boss(...action), 404);
+  await refused(boss("setRole", owner, "student"), 409);
+  await refused(boss("deleteUser", owner), 409);
 });
 
-test("suspendre un compte le déconnecte et bloque sa connexion", async () => {
-  const eve = await login("eve", "motdepasse");
-  const { id } = get("SELECT id FROM users WHERE email = 'eve@dropcours.test'");
-  assert.equal(await status(admin, "PATCH", `/api/admin/users/${id}`, { active: false }), 204);
-  assert.equal(await status(eve, "GET", "/api/me"), 401);
-  assert.equal(await status("", "POST", "/api/login", { email: "eve@dropcours.test", password: "motdepasse" }), 403);
+test("le super-admin modifie ou supprime n'importe quel cours", async () => {
+  const id = await publish();
+  await accepted(student("enroll", id));
+  await accepted(boss("save", { ...course, title: "Git avancé" }, id), "même publié");
+  await refused(boss("save", { ...course, description: "" }, id), 400, "un cours en ligne reste complet");
+  const [first] = (await stateOf(cookies["super-admin"])).catalog.find((c) => c.id === id).curriculum;
+  await accepted(boss("saveLesson", id, first.id, first.lessons[0].id, { ...lesson, title: "Titre corrigé" }));
+  await refused(boss("removeModule", id, first.id), 400, "un cours en ligne garde du contenu");
+  await refused(admin("remove", id), 403);
+  await accepted(boss("remove", id));
+  assert.equal(get("SELECT COUNT(*) AS n FROM enrollments WHERE course_id = ?", Number(id)).n, 0);
 });
 
-test("un cours suit le cycle brouillon, validation, publication, inscription, progression", async () => {
-  const { id } = (await call(teacher, "POST", "/api/teacher/courses", course)).data;
-  const url = `/api/teacher/courses/${id}`;
-  assert.equal(await status(teacher, "POST", `${url}/submit`), 409, "pas de cours vide");
-  const lessonId = (await call(teacher, "POST", `${url}/lessons`, lesson)).data.id;
-  assert.equal(await status(admin, "GET", `/api/admin/courses/${id}`), 404, "brouillon privé");
-  assert.equal(await status(student, "POST", `/api/student/courses/${id}/enroll`), 404, "pas encore publié");
-
-  assert.equal(await status(teacher, "POST", `${url}/submit`), 204);
-  assert.equal(await status(teacher, "PUT", url, course), 409, "verrouillé en attente");
-  assert.equal(await status(admin, "POST", `/api/admin/courses/${id}/reject`, {}), 400, "motif obligatoire");
-  assert.equal(await status(admin, "POST", `/api/admin/courses/${id}/reject`, { reason: "À compléter" }), 204);
-  assert.equal(await status(admin, "POST", `/api/admin/courses/${id}/publish`), 409, "à resoumettre d'abord");
-  assert.equal(await status(teacher, "PUT", url, course), 204, "modifiable après refus");
-  assert.equal(await status(teacher, "POST", `${url}/submit`), 204);
-  assert.equal(await status(admin, "POST", `/api/admin/courses/${id}/publish`), 204);
-  assert.equal(await status(teacher, "DELETE", `/api/teacher/lessons/${lessonId}`), 409, "verrouillé une fois publié");
-
-  assert.equal(await status(student, "GET", `/api/student/courses/${id}`), 403, "inscription requise");
-  assert.equal(await status(student, "PUT", `/api/student/lessons/${lessonId}/done`), 403);
-  assert.equal(await status(student, "POST", `/api/student/courses/${id}/enroll`), 204);
-  assert.equal(await status(student, "PUT", `/api/student/lessons/${lessonId}/done`), 204);
-  assert.equal(await status(student, "PUT", `/api/student/lessons/${lessonId}/done`), 204, "sans doublon");
-  const read = (await call(student, "GET", `/api/student/courses/${id}`)).data;
-  assert.equal(read.lessons[0].done, true);
-  assert.doesNotMatch(read.lessons[0].html, /script|onerror/);
-  assert.equal((await call(teacher, "GET", url)).data.students[0].done, 1);
-
-  assert.equal(await status(admin, "POST", `/api/admin/courses/${id}/reject`, { reason: "Erreur" }), 204);
-  assert.equal(await status(student, "GET", `/api/student/courses/${id}`), 409, "retiré le temps de la correction");
-  assert.equal(await status(teacher, "DELETE", url), 409, "des étudiants sont inscrits");
+test("les droits d'un admin sont appliqués par le serveur", async () => {
+  const email = "thomas.girard@dropcours.demo";
+  const { id } = await draft();
+  await accepted(teacher("submit", id));
+  await refused(admin("setPermissions", email, ["logs.view"]), 403);
+  await accepted(boss("setPermissions", email, ["logs.view"]));
+  await refused(admin("forward", id), 403);
+  const state = await stateOf(cookies.admin);
+  assert.equal(state.directory.length + state.learners.length + state.attempts.length, 0);
+  assert.ok(state.auditLog.length);
+  await accepted(boss("resetPermissions", email));
+  await accepted(admin("forward", id));
 });
 
-test("un enseignant ne voit pas les cours d'un autre", async () => {
-  await call(admin, "POST", "/api/admin/users", { name: "Autre", email: "autre@dropcours.test", password: "motdepasse", role: "teacher" });
-  const other = await login("autre", "motdepasse");
-  const lessonId = get("SELECT id FROM lessons LIMIT 1").id;
-  run("UPDATE courses SET status = 'draft' WHERE id = 1");
-  assert.equal(await status(other, "GET", "/api/teacher/courses/1"), 404);
-  assert.equal(await status(other, "PUT", `/api/teacher/lessons/${lessonId}`, lesson), 404);
+test("changer son mot de passe demande l'ancien et ferme les autres sessions", async () => {
+  const [first, second] = [await login("eve@test.fr", "motdepasse"), await login("eve@test.fr", "motdepasse")];
+  await refused(act(first, "student")("changePassword", "faux", "nouveau-mdp"), 400);
+  await accepted(act(first, "student")("changePassword", "motdepasse", "nouveau-mdp"));
+  assert.ok((await stateOf(first)).session);
+  assert.equal((await stateOf(second)).session, null);
+  await login("eve@test.fr", "nouveau-mdp");
 });
 
-test("changer son mot de passe demande l'ancien", async () => {
-  assert.equal(await status(student, "PUT", "/api/me/password", { current: "faux", password: "nouveau-mdp" }), 400);
-  assert.equal(await status(student, "PUT", "/api/me/password", { current: "dropcours-demo", password: "nouveau-mdp" }), 204);
-  assert.equal(await status(student, "GET", "/api/me"), 401, "ancienne session fermée");
-  await login("student", "nouveau-mdp");
+test("on ne lit que ses propres notifications", async () => {
+  const mine = (await stateOf(cookies.teacher)).notifications;
+  const admins = (await stateOf(cookies.admin)).notifications;
+  await accepted(teacher("readNotifications", [mine[0].id, admins[0].id]));
+  assert.equal((await stateOf(cookies.teacher)).notifications[0].readBy.length, 1);
+  assert.equal(get("SELECT COUNT(*) AS n FROM notification_reads WHERE user_id = ?", userId("marc-antoine.dubois@dropcours.demo")).n, 1);
 });
 
 test("l'e-mail du super-admin suit la variable d'environnement", async () => {
-  syncSuperAdminEmail("Patron@dropcours.test");
-  await login("patron");
-  assert.equal(await status("", "POST", "/api/login", { email: "superadmin@dropcours.test", password: "dropcours-demo" }), 401);
-  assert.throws(() => syncSuperAdminEmail("admin@dropcours.test"), /déjà utilisée/);
-  assert.throws(() => syncSuperAdminEmail("invalide"), /invalide/);
+  syncSuperAdminEmail("Patron@test.fr");
+  await login("patron@test.fr", "superadmin123");
+  assert.throws(() => syncSuperAdminEmail("eve@test.fr"), /déjà utilisée/);
+  assert.throws(() => syncSuperAdminEmail("invalide"), /valide/);
+});
+
+test("la base est complétée même si un étudiant s'est inscrit avant", () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "dropcours-")), "test.db");
+  const node = (code) => execFileSync(process.execPath, ["--input-type=module", "-e", code], {
+    cwd: import.meta.dirname, env: { ...process.env, DB_FILE: file }, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+  });
+  node(`const { createUser } = await import("./auth.js"); createUser({ name: "Premier", email: "premier@test.fr", password: "motdepasse" }, "student");`);
+  const result = `await import("./seed.js"); const { get } = await import("./db.js"); console.log(JSON.stringify(get("SELECT (SELECT COUNT(*) FROM users WHERE role = 'super-admin') AS boss, (SELECT COUNT(*) FROM users WHERE email = 'premier@test.fr') AS first, (SELECT COUNT(*) FROM courses) AS courses")))`;
+  const read = () => JSON.parse(node(result).trim().split("\n").at(-1));
+  assert.deepEqual(read(), { boss: 1, first: 1, courses: 7 });
+  assert.deepEqual(read(), { boss: 1, first: 1, courses: 7 }, "relancer ne crée pas de doublon");
 });

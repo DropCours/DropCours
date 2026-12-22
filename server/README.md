@@ -1,47 +1,34 @@
-# Back-end DropCours (v0)
+# Serveur DropCours
 
 Node.js 22.13 ou plus récent, Express et SQLite (intégré à Node, rien à installer).
 
 ```
 npm install
-npm run seed   # crée la base et les comptes de démonstration
-npm run dev    # http://localhost:3000
+npm run dev    # http://localhost:3000 (crée la base au premier démarrage)
 npm test       # vérifie les règles métier
 ```
 
-## Comptes de démonstration
+Les comptes de démonstration sont affichés sur la page de connexion et définis dans `server/demo.js`. Ils n'existent jamais en production.
 
-Page de connexion : http://localhost:3000/connexion. Mot de passe de tous les comptes : `dropcours-demo`
-
-| Rôle | E-mail | Page |
-|---|---|---|
-| Super-admin | superadmin@dropcours.test | /super-admin |
-| Admin | admin@dropcours.test | /admin |
-| Enseignant | teacher@dropcours.test | /teacher |
-| Étudiant | student@dropcours.test | /student |
-
-Pour repartir de zéro : arrêter le serveur, supprimer `dropcours.db`, relancer `npm run seed`.
-
-## E-mail du super-admin
-
-Copier `.env.example` sous le nom `.env`, modifier `SUPER_ADMIN_EMAIL`, puis redémarrer le serveur. Le compte garde son mot de passe. `SUPER_ADMIN_PASSWORD` ne sert qu'au premier `npm run seed`.
+Pour repartir de zéro : arrêter le serveur, supprimer `plateforme.db`, relancer `npm run dev`.
 
 ## Règles métier
 
-- **Super-admin** : ne crée aucun compte. Il change le rôle d'un utilisateur (c'est ainsi qu'on nomme un admin), le suspend ou le supprime. Il modifie ou supprime n'importe quel cours, et peut aussi le publier. Il est unique et son compte ne peut être ni modifié ni supprimé.
-- **Admin** : crée et suspend les enseignants et les étudiants, publie les cours ou demande une correction avec un motif.
-- **Enseignant** : ne voit que ses cours. Il les modifie en brouillon ou « à corriger », puis les soumet (une leçon minimum).
-- **Étudiant** : s'inscrit aux cours publiés, lit les leçons et les marque terminées. L'inscription publique crée toujours un étudiant.
-- Un cours en attente ou publié est verrouillé pour l'enseignant. S'il est retiré pour correction, les étudiants gardent leur progression.
-- Un enseignant qui a encore des cours ne peut ni changer de rôle ni être supprimé : il faut d'abord supprimer ses cours ou les confier à un autre.
-- L'enseignant ne peut pas supprimer un cours qui a des inscrits. Le super-admin le peut.
+- **Étudiant** : s'inscrit seul sur le site et aux cours publiés, lit les leçons, passe les quiz. Un quiz réussi valide sa leçon.
+- **Formateur** : ne voit que ses cours et ses étudiants. Il modifie un cours en brouillon, à corriger ou refusé, puis le soumet.
+- **Admin** : vérifie les cours soumis, puis les transmet au super-admin ou demande une correction. Ses droits se règlent un par un.
+- **Super-admin** : approuve ou refuse les cours, modifie ou supprime n'importe quel cours, change le rôle d'un compte, le suspend ou le supprime. Il ne crée aucun compte. Le sien est protégé.
+- Tout nouveau compte est étudiant. On devient formateur ou admin uniquement par un changement de rôle.
+- Un cours soumis ou publié est verrouillé pour le formateur, et garde toujours au moins une leçon par module.
+- Un formateur qui a encore des cours ne peut ni changer de rôle ni être supprimé.
 
 ## Organisation
 
-- `server/index.js` : pages et API. `server/routes/` : un fichier par rôle (`admin.js` est partagé, `superAdmin.js` est réservé au super-admin).
+- `server/index.js` : pages et API. `server/actions.js` : toutes les actions et leurs règles.
+- `server/state.js` : ce que chaque rôle a le droit de recevoir. `server/rules.js` : droits et vérifications.
 - `server/auth.js` : sessions et mots de passe. `server/db.js` : tables.
-- `dashboards/` : les pages de connexion et des tableaux de bord.
+- `shared.js` (à la racine) : le lien entre les pages et le serveur. Une action = `POST /api/actions/<nom>`.
 
 ## En production
 
-Le site doit être en HTTPS. Avant le premier `npm run seed`, définir `NODE_ENV=production`, `SUPER_ADMIN_EMAIL` et `SUPER_ADMIN_PASSWORD` : seul le super-admin est alors créé.
+Le site doit être en HTTPS. Définir `NODE_ENV=production`, `SUPER_ADMIN_EMAIL` et `SUPER_ADMIN_PASSWORD` avant le premier démarrage : seul le super-admin est créé. `DB_FILE` permet de choisir l'emplacement de la base.

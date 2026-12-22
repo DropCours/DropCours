@@ -1,55 +1,68 @@
 import path from "node:path";
 import express from "express";
-import { loadUser, requireRole, syncSuperAdminEmail } from "./auth.js";
-import authRoutes from "./routes/auth.js";
-import adminRoutes from "./routes/admin.js";
-import superAdminRoutes from "./routes/superAdmin.js";
-import teacherRoutes from "./routes/teacher.js";
-import studentRoutes from "./routes/student.js";
+import { rateLimit } from "express-rate-limit";
+import { get, transaction } from "./db.js";
+import "./seed.js";
+import { closeSession, createUser, findByLogin, loadUser, openSession, syncSuperAdminEmail } from "./auth.js";
+import { actions } from "./actions.js";
+import { check, RuleError, SPACES } from "./rules.js";
+import { buildState } from "./state.js";
 
 const root = path.join(import.meta.dirname, "..");
 const app = express();
 if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 
-app.use(express.json());
-app.use((req, res, next) => { req.body ??= {}; next(); });
-
-// Le site vitrine. On liste ses fichiers un par un pour ne jamais exposer le code serveur ni la base.
+/* ---------- Le site : seuls ces fichiers sont accessibles, jamais le serveur ni la base ---------- */
 app.get("/", (req, res) => res.sendFile("index.html", { root }));
-for (const file of ["index.html", "styles.css", "style.css", "script.js", "main.js"]) {
-  app.get(`/${file}`, (req, res) => res.sendFile(file, { root }));
-}
-app.use("/dashboards", express.static(path.join(root, "dashboards"), { index: false }));
+app.get("/connexion", (req, res) => res.redirect("/login.html"));
+app.get(/^\/[\w-]+\.(html|css|js)$/, (req, res, next) => res.sendFile(req.path.slice(1), { root }, (error) => error && next()));
+for (const folder of ["assets", "admin", "student", "super-admin", "teacher"]) app.use(`/${folder}`, express.static(path.join(root, folder)));
 
-app.use(loadUser);
+/* ---------- L'API ---------- */
+app.use("/api", express.json({ limit: "1mb" }), (req, res, next) => {
+  req.body ??= {};
+  res.set("Cache-Control", "no-store");
+  next();
+}, loadUser);
 
-// Les pages : chaque rôle a son adresse, et on renvoie chacun vers la sienne.
-const HOME = { super_admin: "/super-admin", admin: "/admin", teacher: "/teacher", student: "/student" };
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 50, message: { ok: false, error: "Trop de tentatives. Réessayez dans 15 minutes." } });
 
-app.get("/connexion", (req, res) => {
-  if (req.user) return res.redirect(HOME[req.user.role]);
-  res.sendFile("dashboards/connexion.html", { root });
+app.get("/api/state", (req, res) => res.json(buildState(req.user)));
+
+app.post("/api/login", limiter, (req, res) => {
+  const user = findByLogin(req.body.email, req.body.password);
+  openSession(res, user);
+  res.json({ ok: true, state: buildState(user) });
 });
-for (const [role, url] of Object.entries(HOME)) {
-  app.get(url, (req, res) => {
-    if (!req.user) return res.redirect("/connexion");
-    if (req.user.role !== role) return res.redirect(HOME[req.user.role]);
-    res.sendFile("dashboards/dashboard.html", { root });
-  });
-}
 
-// L'API
-app.use("/api", authRoutes);
-app.use("/api/admin", requireRole("super_admin", "admin"), adminRoutes);
-app.use("/api/super-admin", requireRole("super_admin"), superAdminRoutes);
-app.use("/api/teacher", requireRole("teacher"), teacherRoutes);
-app.use("/api/student", requireRole("student"), studentRoutes);
+// L'inscription publique crée toujours un étudiant, quel que soit le rôle envoyé.
+app.post("/api/register", limiter, (req, res) => {
+  const user = createUser(req.body, "student");
+  openSession(res, user);
+  res.status(201).json({ ok: true, state: buildState(user) });
+});
 
-app.use((req, res) => res.status(404).json({ error: "Page introuvable." }));
+app.post("/api/logout", (req, res) => {
+  closeSession(req, res);
+  res.json({ ok: true });
+});
+
+app.post("/api/actions/:name", (req, res) => {
+  check(req.user, "Votre session a expiré. Reconnectez-vous.", 401);
+  check(Object.hasOwn(actions, req.params.name), "Action inconnue.", 404);
+  const { space, args = [] } = req.body;
+  check(SPACES[req.user.role].includes(space) && Array.isArray(args), "Accès refusé.", 403);
+  const actor = { user: req.user, space, token: req.sessionToken };
+  const result = transaction(() => actions[req.params.name](actor, ...args));
+  res.json({ ok: true, ...result, state: buildState(get("SELECT * FROM users WHERE id = ?", req.user.id)) });
+});
+
+app.use("/api", (req, res) => res.status(404).json({ ok: false, error: "Adresse inconnue." }));
+app.use((req, res) => res.status(404).send("Page introuvable."));
 app.use((error, req, res, next) => {
-  const status = error.status || 500;
-  if (status >= 500) console.error(error);
-  res.status(status).json({ error: status < 500 ? error.message : "Erreur du serveur." });
+  const known = error instanceof RuleError || (error.status >= 400 && error.status < 500);
+  if (!known) console.error(error);
+  res.status(known ? error.status : 500).json({ ok: false, error: known ? error.message : "Erreur du serveur." });
 });
 
 try {

@@ -1,0 +1,4 @@
+/* Overrides locaux du dashboard DropCours.
+   Le design principal est défini par les classes Tailwind présentes dans index.html. */
+html { min-width: 320px; }
+button, input, select { font-family: inherit; }
