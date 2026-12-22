@@ -300,3 +300,5 @@
 .dc-rich pre code { padding: 0; color: inherit; background: none; overflow-wrap: normal; }
 .dc-demo-page { margin: 0 0 16px; padding: 10px 14px; font-size: 13px; color: var(--dc-warn-fg); background: var(--dc-warn-bg); border-radius: 8px; }
 .dc-table select { padding: 6px 8px; font: inherit; color: var(--dc-text); background: var(--dc-surface); border: 1px solid var(--dc-line); border-radius: 6px; }
+.dc-h { margin: 26px 0 10px; font-size: 14px; font-weight: 700; }
+.dc-drawer-body > .dc-h:first-child { margin-top: 0; }

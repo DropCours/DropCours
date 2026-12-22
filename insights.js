@@ -200,23 +200,57 @@
     }
   };
 
-  /* ---------- Mon compte ---------- */
-  const account = {
-    id: 'account', label: 'Mot de passe', spaces: ['teacher', 'admin', 'super-admin'],
+  /* ---------- Mon profil ---------- */
+  const profile = {
+    id: 'profile', label: 'Mon profil', spaces: ['teacher', 'admin', 'super-admin'],
     render(ctx) {
+      const { esc, session } = ctx;
       ctx.ui.hold = true; // ne pas effacer la saisie en cours
-      const field = (name, label, auto) => `<label>${label}<input name="${name}" type="password" autocomplete="${auto}"></label>`;
-      return `${ctx.headView('Changer mon mot de passe', ctx.session.email)}<div class="dc-drawer-body"><form id="dc-password" class="dc-form" novalidate>
-        ${field('current', 'Mot de passe actuel', 'current-password')}${field('next', 'Nouveau mot de passe (8 caractères minimum)', 'new-password')}
-        <div class="dc-actions"><button type="button" class="dc-btn primary" data-dc="account:save">Enregistrer</button></div></form></div>`;
+      const password = (name, label, auto) => `<label>${label}<input name="${name}" type="password" autocomplete="${auto}"></label>`;
+      return `${ctx.headView('Mon profil', `${session.title} · compte créé le ${new Date(session.createdAt).toLocaleDateString('fr-FR')}`)}<div class="dc-drawer-body">
+        <form id="dc-profile" class="dc-form" novalidate>
+          <label>Nom complet<input name="name" autocomplete="name" maxlength="80" value="${esc(session.name)}"></label>
+          <label>Adresse e-mail<input type="email" value="${esc(session.email)}" readonly><small>L’adresse e-mail sert d’identifiant et ne peut pas être modifiée ici.</small></label>
+          <div class="dc-actions"><button type="button" class="dc-btn primary" data-dc="profile:name">Enregistrer mon nom</button></div>
+        </form>
+        <h3 class="dc-h">Mot de passe</h3>
+        <form id="dc-password" class="dc-form" novalidate>
+          ${password('current', 'Mot de passe actuel', 'current-password')}${password('next', 'Nouveau mot de passe (8 caractères minimum)', 'new-password')}
+          <div class="dc-actions"><button type="button" class="dc-btn primary" data-dc="profile:password">Changer mon mot de passe</button></div>
+        </form></div>`;
     },
     handle(act, el, ctx) {
-      const { current, next } = ctx.drawer.querySelector('#dc-password').elements;
-      const r = ctx.Workflow.changePassword(ctx.actor, current.value, next.value);
-      ctx.toast(r.ok ? 'Mot de passe modifié. Vos autres appareils sont déconnectés.' : r.error, !r.ok);
-      if (r.ok) ctx.render();
+      const form = id => ctx.drawer.querySelector(id).elements;
+      if (act === 'name') {
+        const r = ctx.Workflow.updateName(ctx.actor, form('#dc-profile').name.value);
+        ctx.toast(r.ok ? 'Nom enregistré.' : r.error, !r.ok);
+      } else if (act === 'password') {
+        const { current, next } = form('#dc-password');
+        const r = ctx.Workflow.changePassword(ctx.actor, current.value, next.value);
+        ctx.toast(r.ok ? 'Mot de passe modifié. Vos autres appareils sont déconnectés.' : r.error, !r.ok);
+        if (r.ok) current.value = next.value = '';
+      }
     }
   };
 
-  [students, quizzes, users, account].forEach(a => DC.registerApp(a));
+  /* ---------- Paramètres : affichage, enregistré dans ce navigateur (le Super Admin a sa propre page) ---------- */
+  const settings = {
+    id: 'settings', label: 'Paramètres', spaces: ['teacher', 'admin'],
+    render(ctx) {
+      const dark = document.documentElement.classList.contains('dark'), english = document.documentElement.lang === 'en';
+      const choice = (act, label, on) => `<button type="button" class="dc-btn${on ? ' primary' : ''}" data-dc="settings:${act}" aria-pressed="${on}">${label}</button>`;
+      return `${ctx.headView('Paramètres', 'Préférences d’affichage sur cet appareil.')}<div class="dc-drawer-body">
+        <h3 class="dc-h">Thème</h3><div class="dc-actions">${choice('light', 'Clair', !dark)}${choice('dark', 'Sombre', dark)}</div>
+        <h3 class="dc-h">Langue du tableau de bord</h3><div class="dc-actions">${choice('fr', 'Français', !english)}${choice('en', 'English', english)}</div>
+        <h3 class="dc-h">Compte</h3><div class="dc-actions"><button type="button" class="dc-btn" data-dc="app" data-app="profile">Modifier mon nom ou mon mot de passe</button></div></div>`;
+    },
+    handle(act, el, ctx) { // on réutilise les boutons de la barre du haut
+      const dark = document.documentElement.classList.contains('dark');
+      if (act === 'fr' || act === 'en') document.getElementById(`lang-${act}-btn`).click();
+      else if ((act === 'dark') !== dark) document.getElementById('theme-toggle-btn').click();
+      ctx.render();
+    }
+  };
+
+  [students, quizzes, users, profile, settings].forEach(a => DC.registerApp(a));
 })();

@@ -82,6 +82,8 @@
   const load = () => state;
   const getSession = () => state.session;
   function setState(next) {
+    // Les pages gardent une référence sur la session : on la met à jour au lieu de la remplacer.
+    if (state.session && next.session) next.session = Object.assign(state.session, next.session);
     state = next;
     window.dispatchEvent(new CustomEvent('dropcours:statechange'));
   }
@@ -145,7 +147,7 @@
   const Workflow = Object.fromEntries([
     'save', 'submit', 'remove', 'forward', 'requestChanges', 'approve', 'reject', 'logExport', 'remind',
     'addModule', 'renameModule', 'removeModule', 'moveModule', 'saveLesson', 'removeLesson', 'moveLesson',
-    'setPermissions', 'resetPermissions', 'setRole', 'setActive', 'deleteUser', 'changePassword'
+    'setPermissions', 'resetPermissions', 'setRole', 'setActive', 'deleteUser', 'setSignupOpen', 'updateName', 'changePassword'
   ].map(name => [name, (_actor, ...args) => call(name, ...args)]));
 
   const notificationsFor = (s, user, space) =>
@@ -590,6 +592,7 @@
 
   /* ---------- Synchronisation ---------- */
   function refreshAll() {
+    actor.name = session.name; $('.dc-who strong', panel).textContent = session.name;
     updatePanel(); updateNotifications(); renderTools();
     if (ui.open && ui.view !== 'form' && !ui.dialog && !ui.hold) render(); // on ne réécrit pas un formulaire ou une saisie en cours
   }
@@ -643,7 +646,7 @@
   window.addEventListener('dropcours:statechange', refreshAll);
 
   // Les liens du menu de gauche ouvrent l'outil correspondant (le Super Admin a ses propres pages).
-  const SIDEBAR = { users: 'users', teachers: 'users', students: 'students', progress: 'students', courses: 'courses', approvals: 'courses', modules: 'studio', resources: 'studio', quizzes: 'quizzes', assessments: 'quizzes', activity: 'logs', profile: 'account', settings: 'account' };
+  const SIDEBAR = { users: 'users', teachers: 'users', students: 'students', progress: 'students', courses: 'courses', approvals: 'courses', modules: 'studio', resources: 'studio', quizzes: 'quizzes', assessments: 'quizzes', activity: 'logs', profile: 'profile', settings: 'settings' };
   if (space !== 'super-admin') document.addEventListener('click', e => {
     const link = e.target.closest('a[href^="#"]');
     if (!link || !link.closest('#sidebar, #profile-dropdown')) return;
@@ -651,7 +654,7 @@
     if (['dashboard', 'overview'].includes(target)) return;
     e.preventDefault();
     if (target === 'support') { location.href = `${BASE}support.html`; return; }
-    if (target === 'notifications') { e.stopPropagation(); bell.click(); return; }
+    if (target === 'notifications') { setTimeout(() => bell.click()); return; } // après ce clic, qui refermerait le menu
     if (!app) { toast('Cette page n’est pas encore disponible.', true); return; }
     const section = APPS.find(a => a.id === app);
     if (app === 'courses') openDrawer({ tab: TABS[0].id });

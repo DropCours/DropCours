@@ -234,3 +234,18 @@ test("la base est complétée même si un étudiant s'est inscrit avant", () => 
   assert.deepEqual(read(), { boss: 1, first: 1, courses: 7 });
   assert.deepEqual(read(), { boss: 1, first: 1, courses: 7 }, "relancer ne crée pas de doublon");
 });
+
+test("le super-admin peut fermer les inscriptions, et lui seul", async () => {
+  const newcomer = { name: "Tardif", email: "tardif@test.fr", password: "motdepasse" };
+  await refused(admin("setSignupOpen", false), 403);
+  await accepted(boss("setSignupOpen", false));
+  assert.equal((await call("", "POST", "/api/register", newcomer)).status, 403);
+  await accepted(boss("setSignupOpen", true));
+  assert.equal((await call("", "POST", "/api/register", newcomer)).status, 201);
+});
+
+test("chacun modifie son propre nom", async () => {
+  const { state } = await accepted(teacher("updateName", "  Marc   Dubois "));
+  assert.equal(state.session.name, "Marc Dubois");
+  await refused(teacher("updateName", "M"), 400);
+});

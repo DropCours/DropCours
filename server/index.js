@@ -5,7 +5,7 @@ import { get, transaction } from "./db.js";
 import "./seed.js";
 import { closeSession, createUser, findByLogin, loadUser, openSession, syncSuperAdminEmail } from "./auth.js";
 import { actions } from "./actions.js";
-import { check, RuleError, SPACES } from "./rules.js";
+import { check, RuleError, signupOpen, SPACES } from "./rules.js";
 import { buildState } from "./state.js";
 
 const root = path.join(import.meta.dirname, "..");
@@ -37,6 +37,7 @@ app.post("/api/login", limiter, (req, res) => {
 
 // L'inscription publique crée toujours un étudiant, quel que soit le rôle envoyé.
 app.post("/api/register", limiter, (req, res) => {
+  check(signupOpen(), "Les inscriptions sont fermées pour le moment.", 403);
   const user = createUser(req.body, "student");
   openSession(res, user);
   res.status(201).json({ ok: true, state: buildState(user) });

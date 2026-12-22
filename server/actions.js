@@ -351,6 +351,11 @@ export const actions = {
     run("DELETE FROM users WHERE id = ?", user.id); // inscriptions, progression et sessions suivent
     audit(actor.user, "access", "Compte supprimé", user.name, user.email);
   },
+  setSignupOpen(actor, open) {
+    onlySuperAdmin(actor);
+    run("INSERT OR REPLACE INTO settings VALUES ('signup_open', ?)", open ? "1" : "0");
+    audit(actor.user, "access", open ? "Inscriptions ouvertes" : "Inscriptions fermées");
+  },
   setPermissions(actor, email, perms) {
     onlySuperAdmin(actor);
     const user = get("SELECT * FROM users WHERE email = ? AND role = 'admin'", String(email));

@@ -1,5 +1,5 @@
 // Rôles, droits et vérifications partagés par tout le serveur.
-import { run } from "./db.js";
+import { get, run } from "./db.js";
 
 export class RuleError extends Error {
   constructor(message, status = 400) {
@@ -117,3 +117,6 @@ export function audit(user, category, action, target = "", detail = "") {
   run("INSERT INTO audit (ts, by, email, role, category, action, target, detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     Date.now(), user.name, user.email, user.role, category, action, target, detail);
 }
+
+// Réglage du super-admin : les visiteurs peuvent-ils créer un compte ? Oui par défaut.
+export const signupOpen = () => get("SELECT value FROM settings WHERE name = 'signup_open'")?.value !== "0";

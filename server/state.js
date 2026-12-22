@@ -1,6 +1,6 @@
 // Prépare les données envoyées au navigateur. Chacun ne reçoit que ce qu'il a le droit de voir.
 import { all, get } from "./db.js";
-import { can, permsOf, SPACES, TITLES } from "./rules.js";
+import { can, permsOf, signupOpen, SPACES, TITLES } from "./rules.js";
 import { demoAccounts } from "./demo.js";
 
 const lessonsOf = (course) => course.curriculum.flatMap((module) => module.lessons);
@@ -56,7 +56,7 @@ function studentCourse(course) {
 export function buildState(user) {
   const courses = loadCourses();
   const state = {
-    session: null, demoAccounts: [], catalog: [], learners: [], progress: [], attempts: [],
+    session: null, signupOpen: signupOpen(), demoAccounts: [], catalog: [], learners: [], progress: [], attempts: [],
     notifications: [], directory: [], access: {}, auditLog: [],
     users: 0, students: 0, teachers: 0, enrollments: 0,
   };
@@ -69,7 +69,7 @@ export function buildState(user) {
   const id = String(user.id);
   const learner = (u) => ({ id: String(u.id), name: u.name, email: u.email, joinedAt: u.created_at });
   const progress = loadProgress(courses);
-  state.session = { email: user.email, name: user.name, role: user.role, title: TITLES[user.role], loginAt: user.last_login };
+  state.session = { email: user.email, name: user.name, role: user.role, title: TITLES[user.role], loginAt: user.last_login, createdAt: user.created_at };
 
   if (user.role === "student") {
     state.learners = [learner(user)];
