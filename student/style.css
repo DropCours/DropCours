@@ -296,3 +296,7 @@ a { color: inherit; }
   .student-topbar-actions .appearance-controls .theme-toggle { width: 26px; }
   .student-topbar-actions .appearance-controls .theme-toggle svg { width: 14px; }
 }
+
+.student-link { padding: 0; color: inherit; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.student-link:hover { color: var(--student-primary); text-decoration: underline; }
+.student-available-card .student-button { margin-top: 10px; }

@@ -76,7 +76,7 @@
 
   function publishedCourses() {
     return DC.load().catalog
-      .filter(course => course.status === 'approved' && DC.data.isProgrammingCourse(course))
+      .filter(course => course.status === 'approved')
       .sort((a, b) => a.title.localeCompare(b.title, 'fr'));
   }
 
@@ -95,7 +95,7 @@
         <h3>${esc(course.title)}</h3>
         <p>${esc(course.description)}</p>
         <div class="course-meta"><span>${Number(course.modules) || (course.curriculum || []).length} ${appearance.t('modules')}</span><span>${Number(course.hours) || 0} ${appearance.t('hours')}</span></div>
-        <a class="course-cta" href="signup.html">${appearance.t('course_start')} <span aria-hidden="true">→</span></a>
+        <a class="course-cta" href="${DC.getSession() ? DC.spaceUrl(DC.getSession().role) : 'signup.html'}">${appearance.t('course_start')} <span aria-hidden="true">→</span></a>
       </article>`).join('');
     empty.hidden = courses.length > 0;
   }

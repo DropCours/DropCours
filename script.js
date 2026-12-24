@@ -20,12 +20,11 @@
       submit_login: 'Se connecter', no_account: 'Pas encore de compte ?',
       create_student_account: 'Créer un compte étudiant', demo_accounts: 'Comptes de démonstration',
       demo_instruction: 'Cliquez sur un compte pour remplir le formulaire.',
-      portal_disclaimer: 'Les comptes, les droits et les données sont simulés dans ce navigateur. En frontend seul, cette protection ne remplace pas une authentification serveur.',
       role_student: 'Étudiant', role_teacher: 'Formateur', role_admin: 'Administrateur',
       role_super_admin: 'Super administrateur', password_label: 'mot de passe :',
       resume_message: 'Vous êtes connecté en tant que', continue: 'Continuer', logout: 'Se déconnecter',
       missing_credentials: 'Saisissez votre adresse e-mail et votre mot de passe.',
-      invalid_credentials: 'Adresse e-mail ou mot de passe incorrect. Vérifiez vos informations ou utilisez un compte de démonstration.'
+      invalid_credentials: 'Adresse e-mail ou mot de passe incorrect. Vérifiez vos informations.'
     },
     en: {
       page_title: 'DropCours — Log in', platform_name: 'Learning platform',
@@ -37,12 +36,11 @@
       submit_login: 'Log in', no_account: 'Don’t have an account yet?',
       create_student_account: 'Create a student account', demo_accounts: 'Demo accounts',
       demo_instruction: 'Select an account to fill in the form.',
-      portal_disclaimer: 'Accounts, permissions, and data are simulated in this browser. A frontend-only prototype does not replace server-side authentication.',
       role_student: 'Student', role_teacher: 'Teacher', role_admin: 'Administrator',
       role_super_admin: 'Super administrator', password_label: 'password:',
       resume_message: 'You are logged in as', continue: 'Continue', logout: 'Log out',
       missing_credentials: 'Enter your email address and password.',
-      invalid_credentials: 'Incorrect email address or password. Check your details or use a demo account.'
+      invalid_credentials: 'Incorrect email address or password. Check your details.'
     }
   };
 
@@ -64,6 +62,7 @@
   }
 
   function renderDemoAccounts(t) {
+    document.querySelector('.demo').hidden = !DC.accounts.length;
     $('#demo-list').innerHTML = DC.accounts.map((account, index) =>
       `<button type="button" class="demo-account" data-i="${index}"><b></b><small></small></button>`).join('');
     document.querySelectorAll('.demo-account').forEach(button => {
@@ -108,13 +107,15 @@
       (email.value.trim() ? password : email).focus();
       return;
     }
-    const session = DC.login(email.value, password.value);
-    if (!session) {
-      loginErrorKey = 'invalid_credentials';
+    const result = DC.login(email.value, password.value);
+    if (!result.ok) {
+      const incorrect = result.error.includes('incorrect');
+      loginErrorKey = incorrect ? 'invalid_credentials' : '';
       renderError();
+      if (!incorrect) { error.textContent = result.error; error.hidden = false; } // compte suspendu, trop d'essais...
       password.select();
       return;
     }
-    goTo(session);
+    goTo(DC.getSession());
   });
 })();

@@ -14,12 +14,15 @@
   const app = {
     id: 'studio', label: 'Contenu des cours', spaces: ['teacher', 'admin', 'super-admin'], toolSpaces: ['teacher'],
 
+    // Le formateur modifie ses cours non publiés ; le Super Admin peut tout modifier.
+    canEdit: (ctx, c) => ctx.space === 'super-admin' || (ctx.space === 'teacher' && c.ownerEmail === ctx.actor.email && ctx.EDITABLE.includes(c.status)),
+
     render(ctx) {
       const { esc, ui } = ctx, st = ctx.st('studio'), s = ctx.load();
       if (!st.view) st.view = 'list';
       const c = st.courseId ? ctx.findCourse(s, st.courseId) : null;
       if (st.view !== 'list' && !c) { st.view = 'list'; st.courseId = null; }
-      const canEdit = !!c && ctx.space === 'teacher' && c.ownerEmail === ctx.actor.email && ctx.EDITABLE.includes(c.status);
+      const canEdit = !!c && this.canEdit(ctx, c);
       ui.hold = ['lesson', 'quiz', 'edit'].includes(st.view) || !!st.dialog;
       let html;
       if (st.view === 'edit') html = this.edit(ctx, c, canEdit);
@@ -39,7 +42,7 @@
           ${courses.length ? courses.map(c => `<article class="dc-card">
             <div class="dc-card-top"><h3>${esc(c.title)}</h3>${chip(c.status)}</div>
             <p class="dc-meta">${(c.curriculum || []).length} module${(c.curriculum || []).length > 1 ? 's' : ''} · ${lessonsOf(c)} leçon${lessonsOf(c) > 1 ? 's' : ''} · ${esc(fmtMin(minutesOf(c)))}</p>
-            <div class="dc-actions"><button type="button" class="dc-btn primary" data-dc="studio:open" data-id="${esc(c.id)}">${ctx.EDITABLE.includes(c.status) ? 'Gérer le contenu' : 'Consulter le contenu'}</button>
+            <div class="dc-actions"><button type="button" class="dc-btn primary" data-dc="studio:open" data-id="${esc(c.id)}">${this.canEdit(ctx, c) ? 'Gérer le contenu' : 'Consulter le contenu'}</button>
             <button type="button" class="dc-btn" data-dc="studio:preview" data-id="${esc(c.id)}">Aperçu</button></div></article>`).join('')
           : '<div class="dc-empty"><b>Aucun cours</b>Créez d’abord un cours avec « Nouveau cours », puis revenez construire son contenu.</div>'}
         </div>`;
@@ -97,8 +100,9 @@
               <label>Durée estimée (min)<input name="minutes" type="number" min="0" max="600" value="${d.minutes}"></label>
             </div>
             ${t === 'video' || t === 'pdf' ? `<label>${t === 'video' ? 'Lien de la vidéo' : 'Lien du PDF'}<input name="url" type="url" placeholder="https://…" value="${esc(d.url)}"><small>Collez le lien d’hébergement (YouTube, Vimeo, Drive, serveur…).</small></label>
-              <label>Ou choisir un fichier<input type="file" accept="${t === 'video' ? 'video/*' : 'application/pdf'}" data-dc-change="studio:file"><small>${d.fileName ? `Fichier sélectionné : ${esc(d.fileName)} (${Math.max(1, Math.round(d.size / 1024))} Ko). Dans cette démo seul le nom est conservé : le fichier n’est pas téléversé.` : 'Dans cette démo, seul le nom du fichier est conservé (pas de téléversement).'}</small></label>` : ''}
-            ${t === 'text' ? `<label>Contenu<textarea name="content" rows="8">${esc(d.content)}</textarea></label>` : ''}
+` : ''}
+            ${t === 'text' ? `<label>Contenu<textarea name="content" rows="12">${esc(d.content)}</textarea><small>Mise en forme : ## titre, **gras**, - liste.</small></label>
+              <div class="dc-actions"><button type="button" class="dc-btn sm" data-dc="studio:add-code">+ Bloc de code</button></div>` : ''}
             ${t === 'quiz' ? this.quizEditor(ctx, d) : ''}
             ${st.error ? `<p class="dc-error" role="alert">${esc(st.error)}</p>` : ''}
             <div class="dc-actions"><button type="button" class="dc-btn primary" data-dc="studio:lesson-save">Enregistrer la leçon</button><button type="button" class="dc-btn" data-dc="studio:lesson-cancel">Annuler</button></div>
@@ -150,16 +154,16 @@
       const real = u => (isRealUrl(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ouvrir la source</a>` : '');
       return `${ctx.headView(c.title, `Aperçu tel que les étudiants le verront · par ${c.ownerName}`)}
         <div class="dc-drawer-body">
-          <div class="dc-actions"><button type="button" class="dc-btn" data-dc="studio:back-from-preview">← Retour</button>${ctx.EDITABLE.includes(c.status) && ctx.space === 'teacher' && c.ownerEmail === ctx.actor.email ? `<button type="button" class="dc-btn primary" data-dc="studio:open" data-id="${esc(c.id)}">Modifier le contenu</button>` : ''}</div>
+          <div class="dc-actions"><button type="button" class="dc-btn" data-dc="studio:back-from-preview">← Retour</button>${this.canEdit(ctx, c) ? `<button type="button" class="dc-btn primary" data-dc="studio:open" data-id="${esc(c.id)}">Modifier le contenu</button>` : ''}</div>
           <div>${chip(c.status)} <span class="dc-meta">${esc(c.category || '')} · ${esc(c.level || '')} · ${mods.length} module${mods.length > 1 ? 's' : ''} · ${lessonsOf(c)} leçons · ${esc(fmtMin(minutesOf(c)))}</span></div>
           ${canEdit ? `<div class="dc-section"><h4>Prêt pour la validation ?</h4><ul class="dc-checklist">${ok.map(([l, good, req]) => `<li class="${good ? 'ok' : req ? 'ko' : 'warn'}"><span aria-hidden="true">${good ? '✓' : req ? '✕' : '!'}</span> ${esc(l)}<span class="dc-sr">${good ? ' : fait' : req ? ' : à compléter' : ' : conseillé'}</span></li>`).join('')}</ul></div>` : ''}
           <div class="dc-section"><h4>Description</h4><p>${esc(c.description || 'Aucune description.')}</p></div>
           <div class="dc-section"><h4>Programme</h4>
           ${mods.length ? mods.map((m, mi) => `<details class="dc-pv-module" open><summary><b>Module ${mi + 1} · ${esc(m.title)}</b> <small>${m.lessons.length} leçon${m.lessons.length > 1 ? 's' : ''}</small></summary>
             ${m.lessons.map(l => `<details class="dc-pv-lesson"><summary><span class="dc-type t-${l.type}">${TYPE_LABEL[l.type]}</span> ${esc(l.title)} <small>${l.minutes || 0} min</small></summary>
-              <div class="dc-pv-body">${l.type === 'video' ? `<div class="dc-player" role="img" aria-label="Lecteur vidéo simulé">▶ Lecteur vidéo (aperçu)</div><p class="dc-meta">${l.fileName ? `Fichier : ${esc(l.fileName)}` : `Source : ${esc(l.url)}`} ${real(l.url)}</p>`
+              <div class="dc-pv-body">${l.type === 'video' ? `<p class="dc-meta">${l.fileName ? `Fichier : ${esc(l.fileName)}` : `Source : ${esc(l.url)}`} ${real(l.url)}</p>`
                 : l.type === 'pdf' ? `<p>Document PDF : ${esc(l.fileName || l.url)} ${real(l.url)}</p>`
-                  : l.type === 'text' ? `<p>${esc(l.content)}</p>`
+                  : l.type === 'text' ? ctx.richText(l.content)
                     : `<p>${l.quiz.questions.length} question${l.quiz.questions.length > 1 ? 's' : ''} · réussite à partir de ${l.quiz.passMark} %</p><button type="button" class="dc-btn primary sm" data-dc="studio:quiz-start" data-lid="${esc(l.id)}">Passer le quiz</button>`}</div></details>`).join('') || '<p class="dc-meta">Aucune leçon.</p>'}
           </details>`).join('') : '<div class="dc-empty"><b>Aucun contenu</b>Ce cours ne contient pas encore de module.</div>'}</div>
         </div>`;
@@ -245,7 +249,15 @@
           break;
         }
         case 'type': this.readLesson(ctx); if (st.draft.type === 'quiz' && !st.draft.quiz.questions.length) st.draft.quiz.questions.push(blankQuestion()); ctx.render(); break;
-        case 'file': { const f = el.files && el.files[0]; this.readLesson(ctx); if (f) { st.draft.fileName = f.name; st.draft.size = f.size; } ctx.render(); break; }
+        case 'add-code': {
+          // Entoure la sélection de ``` : elle s'affichera dans un cadre de code.
+          const area = ctx.drawer.querySelector('#dc-lesson').elements.content, { selectionStart: start, selectionEnd: end, value } = area;
+          const code = value.slice(start, end) || 'Votre code ici';
+          const before = start && value[start - 1] !== '\n' ? '\n```\n' : '```\n';
+          area.setRangeText(`${before}${code}\n\`\`\`\n`, start, end);
+          area.focus(); area.setSelectionRange(start + before.length, start + before.length + code.length);
+          break;
+        }
         case 'add-question': this.readLesson(ctx); st.draft.quiz.questions.push(blankQuestion()); ctx.render(); break;
         case 'del-question': this.readLesson(ctx); st.draft.quiz.questions.splice(Number(el.dataset.i), 1); ctx.render(); break;
         case 'add-option': { this.readLesson(ctx); const q = st.draft.quiz.questions[Number(el.dataset.i)]; if (q.options.length < 5) q.options.push(''); ctx.render(); break; }

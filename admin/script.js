@@ -95,7 +95,7 @@ function safeGet(key, fallback) {
         btn_approve: "Approuver et publier",
         chart_students_lbl: "Étudiants",
         chart_teachers_lbl: "Formateurs",
-        chart_course_labels: ["Publiés", "Brouillons", "En attente", "Rejetés"],
+        chart_course_labels: ["Publiés", "À corriger", "En attente", "Rejetés"],
         chart_role_labels: ["Étudiants", "Formateurs", "Admins"]
       },
       en: {
@@ -186,35 +186,50 @@ function safeGet(key, fallback) {
         btn_approve: "Approve & Publish",
         chart_students_lbl: "Students",
         chart_teachers_lbl: "Teachers",
-        chart_course_labels: ["Published", "Draft", "Pending", "Rejected"],
+        chart_course_labels: ["Published", "To fix", "Pending", "Rejected"],
         chart_role_labels: ["Students", "Teachers", "Admins"]
       }
     };
 
     let currentLang = safeGet('dropcours_lang', 'fr');
     let currentRange = '30d';
-    let selectedApprovalId = null;
 
-    const approvalQueue = [
-      { id: 1, title: "Docker & Kubernetes en pratique", teacher: "Marc-Antoine Dubois", category: "DevOps & Cloud", dateFr: "03 déc. 2026", dateEn: "Dec 3, 2026", status: "pending" },
-      { id: 2, title: "Sécurité des API Web (OWASP)", teacher: "Nadia Khelifi", category: "Cybersécurité", dateFr: "02 déc. 2026", dateEn: "Dec 2, 2026", status: "pending" },
-      { id: 3, title: "Machine Learning avec Scikit-Learn", teacher: "Thomas Girard", category: "Data Science", dateFr: "01 déc. 2026", dateEn: "Dec 1, 2026", status: "pending" },
-      { id: 4, title: "Accessibilité Web WCAG 2.2", teacher: "Élodie Marchand", category: "Design UI/UX", dateFr: "30 nov. 2026", dateEn: "Nov 30, 2026", status: "approved" }
-    ];
+    /* Données réelles, relues à chaque affichage. */
+    const DC = window.DropCours, esc = DC.core.esc;
+    const PENDING = ['submitted', 'reviewed'];
+    const getApprovals = () => DC.load().catalog.filter(c => PENDING.includes(c.status)).sort((a, b) => b.updatedAt - a.updatedAt);
+    const createdBy = role => DC.load().directory.filter(u => u.role === role).map(u => u.createdAt);
 
-    const recentUsers = [
-      { id: 1, name: "Camille Laurent", email: "camille.laurent@mail.fr", role: "student", status: "active", initials: "CL" },
-      { id: 2, name: "Nadia Khelifi", email: "n.khelifi@dropcours.io", role: "teacher", status: "active", initials: "NK" },
-      { id: 3, name: "Lucas Bernard", email: "lucas.b@mail.fr", role: "student", status: "suspended", initials: "LB" },
-      { id: 4, name: "Thomas Girard", email: "t.girard@dropcours.io", role: "teacher", status: "active", initials: "TG" }
-    ];
+    // Chiffres et textes. Appelé après chaque changement de langue ou de données.
+    function renderOverview() {
+      const fr = currentLang === 'fr', { catalog, directory, users, students, teachers, session } = DC.load();
+      const count = (...statuses) => catalog.filter(c => statuses.includes(c.status)).length;
+      const month = Date.now() - 30 * 864e5, active = directory.filter(u => u.lastLogin > month).length;
+      const pending = count('submitted'), sent = count('reviewed');
+      const text = (key, value) => document.querySelectorAll(`[data-i18n="${key}"]`).forEach(el => { el.textContent = value; });
+      const value = (key, number) => { document.querySelector(`[data-value="${key}"]`).textContent = number.toLocaleString(fr ? 'fr-FR' : 'en-GB'); };
+      document.querySelector('[data-user="name"]').textContent = session.name;
+      document.querySelector('[data-user="initials"]').textContent = DC.data.initials(session.name);
+      const badge = document.querySelector('[data-badge="pending"]');
+      badge.textContent = pending; badge.hidden = !pending;
 
-    const growthSeries = {
-      '7d': { fr: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], students: [32, 41, 38, 52, 64, 48, 59], teachers: [3, 5, 4, 6, 8, 2, 4] },
-      '30d': { fr: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'], en: ['Week 1', 'Week 2', 'Week 3', 'Week 4'], students: [180, 224, 265, 312], teachers: [14, 19, 22, 27] },
-      '3m': { fr: ['Oct', 'Nov', 'Déc'], en: ['Oct', 'Nov', 'Dec'], students: [640, 820, 980], teachers: [42, 58, 74] },
-      '1y': { fr: ['T1', 'T2', 'T3', 'T4'], en: ['Q1', 'Q2', 'Q3', 'Q4'], students: [1800, 2450, 3420, 4510], teachers: [120, 190, 280, 364] }
-    };
+      text('admin_role', session.title);
+      text('current_date', DC.data.today(currentLang));
+      text('welcome_title', `${fr ? 'Bonjour' : 'Welcome back'}, ${session.name.split(' ')[0]}`);
+      text('welcome_subtitle', fr ? `${pending} cours à vérifier et ${sent} en attente du Super Admin.` : `${pending} courses to review and ${sent} awaiting the Super Admin.`);
+      value('kpi_users', users); value('kpi_students', students); value('kpi_teachers', teachers);
+      value('kpi_courses', catalog.length); value('kpi_pending', pending + sent); value('kpi_active', active);
+      text('kpi_users_delta', `${directory.filter(u => u.createdAt > month).length} ${fr ? 'nouveaux en 30 jours' : 'new in 30 days'}`);
+      text('kpi_students_delta', `${createdBy('student').filter(ts => ts > month).length} ${fr ? 'nouveaux en 30 jours' : 'new in 30 days'}`);
+      text('kpi_teachers_sub', `${new Set(catalog.map(c => c.ownerEmail)).size} ${fr ? 'avec au moins un cours' : 'with at least one course'}`);
+      text('kpi_courses_sub', `${count('approved')} ${fr ? 'publiés' : 'published'}`);
+      text('kpi_active_sub', fr ? 'Connectés ces 30 derniers jours' : 'Signed in over the last 30 days');
+      text('chart_courses_sub', `${catalog.length} ${fr ? 'cours soumis ou publiés' : 'submitted or published courses'}`);
+      text('chart_dist_sub', `${users} ${fr ? 'comptes' : 'accounts'}`);
+      text('approvals_badge', `${pending + sent} ${fr ? 'en attente' : 'pending'}`);
+      text('approvals_sub', fr ? 'Vérifiez les cours, puis transmettez-les au Super Admin' : 'Review courses, then forward them to the Super Admin');
+      document.querySelectorAll('[data-i18n="btn_export"]').forEach(el => { el.closest('a').hidden = true; });
+    }
 
     let growthChart = null, courseChart = null, distChart = null;
 
@@ -230,14 +245,14 @@ function safeGet(key, fallback) {
       const gCtx = document.getElementById('userGrowthChart');
       if (gCtx) {
         if (growthChart) growthChart.destroy();
-        const s = growthSeries[currentRange];
+        const s = DC.data.timeline(createdBy('student'), currentRange, currentLang), t = DC.data.timeline(createdBy('teacher'), currentRange, currentLang);
         growthChart = new Chart(gCtx, {
           type: 'line',
           data: {
-            labels: s[currentLang],
+            labels: s.labels,
             datasets: [
-              { label: i18n[currentLang].chart_students_lbl, data: s.students, borderColor: primary, backgroundColor: isDark ? 'rgba(180,197,255,0.12)' : 'rgba(0,74,198,0.08)', fill: true, tension: 0.35, borderWidth: 2.5 },
-              { label: i18n[currentLang].chart_teachers_lbl, data: s.teachers, borderColor: secondary, backgroundColor: 'transparent', tension: 0.35, borderWidth: 2, borderDash: [4, 4] }
+              { label: i18n[currentLang].chart_students_lbl, data: s.data, borderColor: primary, backgroundColor: isDark ? 'rgba(180,197,255,0.12)' : 'rgba(0,74,198,0.08)', fill: true, tension: 0.35, borderWidth: 2.5 },
+              { label: i18n[currentLang].chart_teachers_lbl, data: t.data, borderColor: secondary, backgroundColor: 'transparent', tension: 0.35, borderWidth: 2, borderDash: [4, 4] }
             ]
           },
           options: {
@@ -245,7 +260,7 @@ function safeGet(key, fallback) {
             plugins: { legend: { labels: { color: tickColor, font: { family: 'Instrument Sans', size: 12 } } } },
             scales: {
               x: { grid: { display: false }, ticks: { color: tickColor } },
-              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, precision: 0 } }
             }
           }
         });
@@ -260,7 +275,7 @@ function safeGet(key, fallback) {
           data: {
             labels: i18n[currentLang].chart_course_labels,
             datasets: [{
-              data: [118, 14, 7, 3],
+              data: [['approved'], ['changes_requested'], PENDING, ['rejected']].map(list => DC.load().catalog.filter(c => list.includes(c.status)).length),
               backgroundColor: ['#15803D', '#495C95', '#B45309', '#BA1A1A'],
               borderRadius: 6
             }]
@@ -270,7 +285,7 @@ function safeGet(key, fallback) {
             plugins: { legend: { display: false } },
             scales: {
               x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } },
-              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, precision: 0 } }
             }
           }
         });
@@ -285,7 +300,7 @@ function safeGet(key, fallback) {
           data: {
             labels: i18n[currentLang].chart_role_labels,
             datasets: [{
-              data: [4510, 364, 18],
+              data: ['student', 'teacher', 'admin'].map(role => DC.load().directory.filter(u => u.role === role).length),
               backgroundColor: [primary, '#15803D', '#B45309'],
               borderWidth: 0
             }]
@@ -300,18 +315,17 @@ function safeGet(key, fallback) {
 
     function renderApprovals() {
       const tbody = document.getElementById('approvals-tbody');
-      tbody.innerHTML = approvalQueue.map(item => {
+      tbody.innerHTML = getApprovals().map(item => {
         const statusMap = {
-          pending: { cls: 'bg-warning-container text-on-warning-container', dot: 'bg-warning', lbl: i18n[currentLang].status_pending },
-          approved: { cls: 'bg-success-container text-on-success-container', dot: 'bg-success', lbl: i18n[currentLang].status_approved },
-          rejected: { cls: 'bg-light-error-container text-light-on-error-container', dot: 'bg-light-error', lbl: i18n[currentLang].status_rejected }
+          submitted: { cls: 'bg-warning-container text-on-warning-container', dot: 'bg-warning', lbl: currentLang === 'fr' ? 'À vérifier' : 'To review' },
+          reviewed: { cls: 'bg-success-container text-on-success-container', dot: 'bg-success', lbl: currentLang === 'fr' ? 'Transmis' : 'Forwarded' }
         };
         const st = statusMap[item.status];
-        const dt = currentLang === 'fr' ? item.dateFr : item.dateEn;
+        const dt = DC.data.shortDate(item.updatedAt, currentLang);
         return `
           <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
-            <td class="px-gutter-md py-gutter-md font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${item.title}</td>
-            <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hidden sm:table-cell">${item.teacher}</td>
+            <td class="px-gutter-md py-gutter-md font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(item.title)}</td>
+            <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hidden sm:table-cell">${esc(item.ownerName)}</td>
             <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hidden md:table-cell tabular-nums">${dt}</td>
             <td class="px-gutter-md py-gutter-md">
               <span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full ${st.cls} font-label text-label-md">
@@ -320,29 +334,29 @@ function safeGet(key, fallback) {
               </span>
             </td>
             <td class="px-gutter-md py-gutter-md text-right">
-              <button type="button" onclick="openReviewModal(${item.id})" class="px-gutter-sm py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-primary dark:text-dark-primary hover:bg-light-secondary-container/40 dark:hover:bg-dark-secondary-container/40 transition-colors">${i18n[currentLang].btn_review}</button>
+              <button type="button" data-course="${esc(item.id)}" class="px-gutter-sm py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-primary dark:text-dark-primary hover:bg-light-secondary-container/40 dark:hover:bg-dark-secondary-container/40 transition-colors">${i18n[currentLang].btn_review}</button>
             </td>
           </tr>
         `;
-      }).join('');
+      }).join('') || `<tr><td colspan="5" class="px-gutter-md py-gutter-md font-body text-body-md">${currentLang === 'fr' ? 'Aucun cours en attente.' : 'No pending course.'}</td></tr>`;
     }
 
     function renderUsers() {
       const roleFilter = document.getElementById('user-role-filter')?.value || 'all';
-      const filtered = recentUsers.filter(u => roleFilter === 'all' || u.role === roleFilter);
+      const filtered = DC.load().directory.filter(u => ['student', 'teacher'].includes(u.role) && (roleFilter === 'all' || u.role === roleFilter)).slice(0, 5);
       const list = document.getElementById('users-list');
       list.innerHTML = filtered.map(u => {
-        const isActive = u.status === 'active';
+        const isActive = u.active;
         const badgeCls = isActive ? 'bg-success-container text-on-success-container' : 'bg-light-error-container text-light-on-error-container';
         const statusLbl = isActive ? i18n[currentLang].status_active : i18n[currentLang].status_suspended;
         const roleLbl = u.role === 'teacher' ? i18n[currentLang].role_teacher : i18n[currentLang].role_student;
         return `
           <div class="p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
             <div class="flex items-center gap-gutter-sm min-w-0">
-              <div class="w-9 h-9 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary font-label text-label-md flex items-center justify-center shrink-0">${u.initials}</div>
+              <div class="w-9 h-9 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary font-label text-label-md flex items-center justify-center shrink-0">${esc(DC.data.initials(u.name))}</div>
               <div class="min-w-0">
-                <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">${u.name}</p>
-                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${roleLbl} • ${u.email}</p>
+                <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">${esc(u.name)}</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${roleLbl} • ${esc(u.email)}</p>
               </div>
             </div>
             <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full ${badgeCls} font-label text-label-sm shrink-0">${statusLbl}</span>
@@ -350,16 +364,6 @@ function safeGet(key, fallback) {
         `;
       }).join('');
     }
-
-    window.openReviewModal = function(id) {
-      const item = approvalQueue.find(c => c.id === id);
-      if (!item) return;
-      selectedApprovalId = id;
-      document.getElementById('review-modal-title').textContent = item.title;
-      document.getElementById('review-teacher').textContent = item.teacher;
-      document.getElementById('review-category').textContent = item.category;
-      document.getElementById('review-modal').classList.remove('hidden');
-    };
 
     function applyLanguage(lang) {
       currentLang = lang;
@@ -387,6 +391,7 @@ function safeGet(key, fallback) {
       renderApprovals();
       renderUsers();
       renderCharts();
+      renderOverview();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -444,21 +449,11 @@ function safeGet(key, fallback) {
 
       document.getElementById('user-role-filter').addEventListener('change', renderUsers);
 
-      // Review Modal actions
-      const closeModal = () => document.getElementById('review-modal').classList.add('hidden');
-      document.getElementById('close-review-btn').addEventListener('click', closeModal);
-      document.getElementById('approve-course-btn').addEventListener('click', () => {
-        const item = approvalQueue.find(c => c.id === selectedApprovalId);
-        if (item) item.status = 'approved';
-        renderApprovals();
-        closeModal();
+      document.getElementById('approvals-tbody').addEventListener('click', e => {
+        const button = e.target.closest('[data-course]');
+        if (button) DC.openCourse(button.dataset.course);
       });
-      document.getElementById('reject-course-btn').addEventListener('click', () => {
-        const item = approvalQueue.find(c => c.id === selectedApprovalId);
-        if (item) item.status = 'rejected';
-        renderApprovals();
-        closeModal();
-      });
+      window.addEventListener('dropcours:statechange', () => applyLanguage(currentLang));
 
       applyLanguage(currentLang);
     });

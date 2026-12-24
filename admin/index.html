@@ -220,7 +220,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
               <span class="sidebar-label truncate" data-i18n="nav_approvals">Approbations</span>
             </span>
-            <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm tabular-nums">7</span>
+            <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm tabular-nums" data-badge="pending" hidden></span>
           </a>
           <a href="#categories" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors">
             <i data-lucide="tags" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
@@ -240,7 +240,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="flag" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
               <span class="sidebar-label truncate" data-i18n="nav_complaints">Signalements</span>
             </span>
-            <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">3</span>
+            <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums" data-badge="reports" hidden></span>
           </a>
           <a href="#announcements" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-body-md transition-colors">
             <i data-lucide="megaphone" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
@@ -340,9 +340,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- Admin Profile -->
           <div class="relative">
             <button id="profile-btn" type="button" class="flex items-center gap-gutter-sm pl-gutter-xs pr-gutter-sm py-1 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors shrink-0">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBKOG6EF6DBLRIqI7wukhgLLI8LD46MpINfTc_jhkNP-yJ3B-PJOm_GLhx9qiEySSGpEI75Vix8cHNmE-_DhfUhP9PY9v_QkiYifIjvNFRTAUymEIFcptAgkreqTXdii6Xczrp6TSSIT1MW5NaOYrvt12yaCwS8Qam9OVrQpMni9ewcVHu3TcLTol-Rc0G6T6OjXF67J-SlCnenl7FzP2sotIOIVP9gp8SQhDIEZPjE-MsfISY" alt="Thomas Girard" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+              <div class="w-9 h-9 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary font-label text-label-md flex items-center justify-center shrink-0" data-user="initials" aria-hidden="true"></div>
               <div class="hidden sm:block text-left">
-                <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface block leading-tight whitespace-nowrap">Thomas Girard</span>
+                <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface block leading-tight whitespace-nowrap" data-user="name"></span>
                 <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block leading-tight whitespace-nowrap" data-i18n="admin_role">Administrateur</span>
               </div>
               <i data-lucide="chevron-down" class="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant hidden sm:block" aria-hidden="true"></i>
@@ -398,7 +398,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <header class="flex items-start justify-between gap-gutter-md">
                 <div>
                   <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_users">Total utilisateurs</p>
-                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">4 892</h3>
+                  <h3 data-value="kpi_users" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">0</h3>
                 </div>
                 <div class="w-10 h-10 rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
                   <i data-lucide="users" class="w-5 h-5" aria-hidden="true"></i>
@@ -412,7 +412,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <header class="flex items-start justify-between gap-gutter-md">
                 <div>
                   <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_students">Total étudiants</p>
-                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">4 510</h3>
+                  <h3 data-value="kpi_students" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">0</h3>
                 </div>
                 <div class="w-10 h-10 rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
                   <i data-lucide="graduation-cap" class="w-5 h-5" aria-hidden="true"></i>
@@ -426,7 +426,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <header class="flex items-start justify-between gap-gutter-md">
                 <div>
                   <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_teachers">Total formateurs</p>
-                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">364</h3>
+                  <h3 data-value="kpi_teachers" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">0</h3>
                 </div>
                 <div class="w-10 h-10 rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
                   <i data-lucide="user-check" class="w-5 h-5" aria-hidden="true"></i>
@@ -440,7 +440,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <header class="flex items-start justify-between gap-gutter-md">
                 <div>
                   <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_courses">Total des cours</p>
-                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">142</h3>
+                  <h3 data-value="kpi_courses" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">0</h3>
                 </div>
                 <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
                   <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
@@ -454,7 +454,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <header class="flex items-start justify-between gap-gutter-md">
                 <div>
                   <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_pending">Approbations</p>
-                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">7</h3>
+                  <h3 data-value="kpi_pending" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">0</h3>
                 </div>
                 <div class="w-10 h-10 rounded bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
                   <i data-lucide="clock" class="w-5 h-5" aria-hidden="true"></i>
@@ -468,7 +468,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <header class="flex items-start justify-between gap-gutter-md">
                 <div>
                   <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md" data-i18n="kpi_active">Utilisateurs actifs</p>
-                  <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">2 184</h3>
+                  <h3 data-value="kpi_active" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">0</h3>
                 </div>
                 <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
                   <i data-lucide="activity" class="w-5 h-5" aria-hidden="true"></i>
@@ -477,7 +477,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-sm text-success tabular-nums" data-i18n="kpi_active_sub">44,6% actifs sur 30 jours</p>
             </article>
           </div>
-          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right" data-i18n="demo_notice">Données de démonstration</p>
         </section>
 
         <!-- Platform Analytics: 3 Charts + Time Filter -->
@@ -581,43 +580,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
       </main>
-    </div>
-  </div>
-
-  <!-- Course Review Modal -->
-  <div id="review-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-light-on-surface/50 dark:bg-dark-surface-dim/80" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
-    <div class="w-full max-w-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-xl overflow-hidden">
-      <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
-        <div>
-          <span class="font-label text-label-sm uppercase text-light-primary dark:text-dark-primary" data-i18n="modal_review_eyebrow">Examen de conformité</span>
-          <h3 id="review-modal-title" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Docker &amp; Kubernetes en pratique</h3>
-        </div>
-        <button id="close-review-btn" type="button" class="w-8 h-8 rounded flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" aria-label="Fermer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </header>
-      <div class="p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="grid grid-cols-2 gap-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md rounded">
-          <div>
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block" data-i18n="col_teacher">Formateur</span>
-            <span id="review-teacher" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Marc-Antoine Dubois</span>
-          </div>
-          <div>
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block" data-i18n="col_category">Catégorie</span>
-            <span id="review-category" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">DevOps &amp; Cloud</span>
-          </div>
-        </div>
-        <div>
-          <h4 class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface mb-gutter-xs" data-i18n="modal_structure">Structure vérifiée</h4>
-          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="modal_structure_desc">
-            6 modules • 24 leçons vidéo • 4 quiz pratiques • 8 ressources PDF jointes. Aucun contenu signalé.
-          </p>
-        </div>
-        <footer class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
-          <button id="reject-course-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-error dark:border-dark-error text-light-error dark:text-dark-error font-label text-label-lg hover:bg-light-error-container/40 dark:hover:bg-dark-error-container/40" data-i18n="btn_reject">Rejeter</button>
-          <button id="approve-course-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90" data-i18n="btn_approve">Approuver et publier</button>
-        </footer>
-      </div>
     </div>
   </div>
 

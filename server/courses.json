@@ -1,0 +1,80 @@
+[
+  {
+    "title": "HTML et CSS",
+    "category": "Frontend",
+    "level": "Débutant",
+    "description": "Construisez vos premières pages web et apprenez à les mettre en forme.",
+    "lessons": [
+      {
+        "module": "Découvrir le Web",
+        "title": "Comment fonctionne un site web ?",
+        "duration": 8,
+        "content": "## Comprendre le Web\n\nUn site web est un ensemble de pages accessibles depuis un navigateur. HTML structure le contenu, CSS définit son apparence et JavaScript ajoute des interactions.\n\n## Les trois technologies\n\n-   **HTML :** titres, paragraphes, images et liens.\n-   **CSS :** couleurs, tailles, espaces et disposition.\n-   **JavaScript :** événements, calculs et comportements dynamiques.\n\n```\n<h1>Bonjour le Web !</h1>\n<p>Ma première page.</p>\n```\n\nLe navigateur lit le HTML et affiche les éléments à l'écran."
+      },
+      {
+        "module": "Découvrir le Web",
+        "title": "Créer une première page",
+        "duration": 12,
+        "content": "## La structure HTML\n\nUn document HTML commence par `<!doctype html>`. L'élément `head` contient les informations de la page et `body` contient ce que le visiteur voit.\n\n```\n<!doctype html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Ma page</title>\n</head>\n<body>\n  <h1>Bienvenue</h1>\n  <p>Je découvre HTML.</p>\n</body>\n</html>\n```\n\nEssaie de modifier le titre et le paragraphe dans un éditeur de code."
+      },
+      {
+        "module": "Mettre en forme avec CSS",
+        "title": "Les sélecteurs CSS",
+        "duration": 10,
+        "content": "## Styliser les éléments\n\nUne règle CSS associe un sélecteur à des déclarations. Chaque déclaration possède une propriété et une valeur.\n\n```\nh1 {\n  color: royalblue;\n  font-size: 32px;\n}\n\np {\n  line-height: 1.7;\n}\n```\n\nLe sélecteur `h1` cible les titres de niveau 1. La propriété `color` change leur couleur."
+      }
+    ]
+  },
+  {
+    "title": "JavaScript",
+    "category": "Programmation",
+    "level": "Débutant",
+    "description": "Apprenez les variables, les conditions, les fonctions et les interactions.",
+    "lessons": [
+      {
+        "module": "Les bases",
+        "title": "Variables et valeurs",
+        "duration": 10,
+        "content": "## Stocker des informations\n\nUne variable donne un nom à une valeur. En JavaScript, on utilise généralement `const` ou `let`.\n\n```\nconst prenom = \"Amina\";\nlet age = 20;\n\nconsole.log(prenom);\nconsole.log(age);\n```\n\nUtilise `const` si tu ne prévois pas de réaffecter la variable. Utilise `let` si sa valeur doit changer."
+      },
+      {
+        "module": "Les bases",
+        "title": "Conditions et décisions",
+        "duration": 12,
+        "content": "## Prendre une décision\n\nUne condition permet d'exécuter un bloc si une expression est vraie.\n\n```\nconst note = 14;\n\nif (note >= 10) {\n  console.log(\"Admis\");\n} else {\n  console.log(\"À reprendre\");\n}\n```\n\nLe symbole `>=` signifie « supérieur ou égal à »."
+      },
+      {
+        "module": "Fonctions",
+        "title": "Créer une fonction",
+        "duration": 10,
+        "content": "## Réutiliser du code\n\nUne fonction regroupe des instructions que l'on peut appeler plusieurs fois.\n\n```\nfunction addition(a, b) {\n  return a + b;\n}\n\nconsole.log(addition(3, 4));\n```\n\nLes paramètres `a` et `b` reçoivent les valeurs transmises lors de l'appel."
+      }
+    ]
+  },
+  {
+    "title": "Python",
+    "category": "Programmation",
+    "level": "Débutant",
+    "description": "Découvrez un langage polyvalent pour automatiser des tâches et préparer la data science.",
+    "lessons": [
+      {
+        "module": "Premiers pas",
+        "title": "Votre premier programme",
+        "duration": 8,
+        "content": "## Afficher un message\n\nPython est un langage utilisé notamment pour l'automatisation, l'analyse de données et l'intelligence artificielle.\n\n```\nprint(\"Bonjour DropCours !\")\n```\n\nLa fonction `print()` affiche une information. Dans ce prototype, le code Python n'est pas exécuté sur un véritable interpréteur Python."
+      },
+      {
+        "module": "Premiers pas",
+        "title": "Variables et calculs",
+        "duration": 10,
+        "content": "## Faire des calculs\n\n```\nnom = \"Koffi\"\nnote1 = 12\nnote2 = 16\n\nmoyenne = (note1 + note2) / 2\nprint(nom)\nprint(moyenne)\n```\n\nLe signe `=` affecte une valeur à une variable. Les parenthèses permettent de rendre le calcul explicite."
+      },
+      {
+        "module": "Conditions",
+        "title": "Décider avec if",
+        "duration": 10,
+        "content": "## Une condition en Python\n\n```\nnote = 15\n\nif note >= 10:\n    print(\"Admis\")\nelse:\n    print(\"À reprendre\")\n```\n\nEn Python, l'indentation détermine les blocs d'instructions. Elle est indispensable."
+      }
+    ]
+  }
+]

@@ -64,6 +64,8 @@
       student_role: 'Étudiant', open_menu: 'Ouvrir le menu', close_menu: 'Fermer le menu',
       collapse_sidebar: 'Réduire le menu', expand_sidebar: 'Développer le menu',
       search_student_space: 'Rechercher dans mon espace',
+      enroll: 'S’inscrire', open_course: 'Continuer', take_quiz: 'Passer le quiz', retake_quiz: 'Repasser le quiz', reminder_notification: 'Votre formateur vous encourage à continuer',
+      current_password: 'Mot de passe actuel', new_password: 'Nouveau mot de passe (8 caractères minimum)', change_password: 'Changer mon mot de passe', password_saved: 'Mot de passe modifié.',
       type_text: 'Texte', type_video: 'Vidéo', type_pdf: 'PDF', type_quiz: 'Quiz',
       modules_count: 'modules', lessons_count: 'leçons', lessons: 'leçons',
       not_available: '—', score: 'Score', attempt: 'tentative', attempts: 'tentatives', not_attempted: 'Pas encore passé',
@@ -76,18 +78,17 @@
       no_resources: 'Aucune ressource n’est disponible dans vos formations pour le moment.',
       no_learning_content: 'Le contenu de vos formations apparaîtra ici après votre inscription.',
       no_notifications: 'Vous n’avez pas de nouvelle notification.',
-      no_available_courses: 'Aucune autre formation de programmation publiée pour le moment.',
+      no_available_courses: 'Aucune autre formation publiée pour le moment.',
       empty_search: 'Aucun élément ne correspond à cette recherche.',
       course_fallback: 'Formation',
       quiz_notification: 'Résultat de quiz enregistré',
       progress_notification: 'Progression de formation mise à jour',
       completion_notification: 'Formation terminée',
       course_update_notification: 'Mise à jour d’une formation suivie',
-      missing_profile: 'Votre profil étudiant est introuvable dans les données de démonstration.',
+      missing_profile: 'Votre profil étudiant est introuvable.',
       profile_saved: 'Votre nom a été mis à jour.',
       profile_invalid: 'Le nom doit contenir au moins deux caractères.',
-      profile_save_failed: 'Impossible d’enregistrer votre nom dans ce navigateur.',
-      demo_disclaimer: 'Espace de démonstration : les données et la session sont conservées dans le navigateur. Cela ne remplace pas un service d’authentification sécurisé.'
+      profile_save_failed: 'Impossible d’enregistrer votre nom. Réessayez.'
     },
     en: {
       page_title_dashboard: 'DropCours — Student dashboard',
@@ -132,6 +133,8 @@
       student_role: 'Student', open_menu: 'Open menu', close_menu: 'Close menu',
       collapse_sidebar: 'Collapse menu', expand_sidebar: 'Expand menu',
       search_student_space: 'Search my learning space',
+      enroll: 'Enroll', open_course: 'Continue', take_quiz: 'Take the quiz', retake_quiz: 'Retake the quiz', reminder_notification: 'Your teacher encourages you to continue',
+      current_password: 'Current password', new_password: 'New password (at least 8 characters)', change_password: 'Change my password', password_saved: 'Password changed.',
       type_text: 'Text', type_video: 'Video', type_pdf: 'PDF', type_quiz: 'Quiz',
       modules_count: 'modules', lessons_count: 'lessons', lessons: 'lessons',
       not_available: '—', score: 'Score', attempt: 'attempt', attempts: 'attempts', not_attempted: 'Not attempted yet',
@@ -154,8 +157,7 @@
       missing_profile: 'Your student profile could not be found in the demo data.',
       profile_saved: 'Your name has been updated.',
       profile_invalid: 'Your name must contain at least two characters.',
-      profile_save_failed: 'Your name could not be saved in this browser.',
-      demo_disclaimer: 'Demo space: your data and session are stored in this browser. This does not replace a secure authentication service.'
+      profile_save_failed: 'Your name could not be saved in this browser.'
     }
   };
 
@@ -228,7 +230,7 @@
       const progress = percentage(item.progress.progress);
       const nextLesson = item.lastLesson ? item.lastLesson.title : t('not_available');
       return `<tr data-searchable data-search-text="${esc(`${item.course.title} ${item.course.category} ${nextLesson}`)}">
-        <td class="course-cell"><span class="student-course-name">${esc(item.course.title)}</span><span class="student-course-meta">${esc(item.course.category || '')} · ${Number(item.course.hours) || 0} h</span></td>
+        <td class="course-cell"><button type="button" class="student-course-name student-link" data-learn="${esc(item.course.id)}">${esc(item.course.title)}</button><span class="student-course-meta">${esc(item.course.category || '')} · ${Number(item.course.hours) || 0} h</span></td>
         <td><div class="student-table-progress"><div class="student-progress-track" role="progressbar" aria-label="${esc(t('progress'))}: ${progress}%" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div><b>${progress}%</b></div></td>
         <td>${esc(nextLesson)}</td><td>${courseStatus(progress)}</td>
       </tr>`;
@@ -239,7 +241,7 @@
     const availableCourses = $('#available-courses');
     if (!availableCourses) return;
     availableCourses.innerHTML = model.availableCourses.length
-      ? model.availableCourses.slice(0, 4).map(course => `<article class="student-available-card" data-searchable data-search-text="${esc(`${course.title} ${course.category} ${course.level}`)}"><span>${esc(course.category || '')}</span><h4>${esc(course.title)}</h4><p>${esc(course.level || '')} · ${Number(course.hours) || 0} h</p></article>`).join('')
+      ? model.availableCourses.map(course => `<article class="student-available-card" data-searchable data-search-text="${esc(`${course.title} ${course.category} ${course.level}`)}"><span>${esc(course.category || '')}</span><h4>${esc(course.title)}</h4><p>${esc(course.level || '')} · ${Number(course.hours) || 0} h</p><button type="button" class="student-button primary" data-enroll="${esc(course.id)}">${t('enroll')}</button></article>`).join('')
       : `<p class="student-empty">${t('no_available_courses')}</p>`;
   }
 
@@ -286,7 +288,7 @@
           ${modules.length ? modules.map(module => {
             const lessons = module.lessons || [];
             return `<details><summary>${esc(module.title)} <span>${lessons.length} ${t('lessons_count')}</span></summary>
-              <ul class="student-lesson-list">${lessons.map(lesson => `<li><span>${esc(lesson.title)}</span><span class="student-type-badge">${esc(lessonType(lesson))}</span></li>`).join('')}</ul>
+              <ul class="student-lesson-list">${lessons.map(lesson => `<li><button type="button" class="student-link" data-learn="${esc(item.course.id)}" data-lesson="${esc(lesson.id)}">${item.progress.doneLessons.includes(lesson.id) ? '✓ ' : ''}${esc(lesson.title)}</button><span class="student-type-badge">${esc(lessonType(lesson))}</span></li>`).join('')}</ul>
             </details>`;
           }).join('') : `<p class="student-empty">${t('no_learning_content')}</p>`}
           <span class="sr-only">${moduleCount} ${t('modules_count')}</span>
@@ -345,6 +347,7 @@
         return `<article class="student-quiz-card" data-searchable data-search-text="${esc(`${quiz.title} ${quiz.courseTitle}`)}">
           <span aria-hidden="true">✓</span><div><h3>${esc(quiz.title)}</h3><p>${esc(quiz.courseTitle)} · ${detail}</p></div>
           ${latest ? `<strong>${percentage(latest.score)}%</strong>` : ''}
+          <button type="button" class="student-button secondary" data-learn="${esc(quiz.courseId)}" data-lesson="${esc(quiz.id)}">${t(latest ? 'retake_quiz' : 'take_quiz')}</button>
         </article>`;
       }).join('')
       : `<p class="student-empty">${t('no_quizzes')}</p>`;
@@ -372,6 +375,10 @@
           title: appearance.t('progress_notification'),
           detail: `${item.course.title} · ${progressValue}%`
         });
+      }
+
+      if (progress.reminderAt) {
+        events.push({ id: `reminder:${item.course.id}:${progress.reminderAt}`, ts: progress.reminderAt, kind: 'progress', title: appearance.t('reminder_notification'), detail: item.course.title });
       }
 
       item.attempts.forEach(attempt => {
@@ -589,18 +596,25 @@
   const profileForm = $('#profile-form');
   if (profileForm) profileForm.addEventListener('submit', event => {
     event.preventDefault();
-    const result = DC.data.updateStudentName(session.email, $('#profile-name').value);
+    const result = DC.call('updateName', $('#profile-name').value);
     profileMessageKey = result.ok ? 'profile_saved'
       : result.error.includes('nom doit') ? 'profile_invalid'
         : 'profile_save_failed';
     profileMessage.textContent = appearance.t(profileMessageKey);
     profileMessage.classList.toggle('error', !result.ok);
-    if (result.ok) render();
+  });
+  const passwordForm = $('#password-form');
+  if (passwordForm) passwordForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const { current, next } = passwordForm.elements, message = $('#password-message');
+    const result = DC.call('changePassword', current.value, next.value);
+    message.textContent = result.ok ? appearance.t('password_saved') : result.error;
+    message.classList.toggle('error', !result.ok);
+    if (result.ok) passwordForm.reset();
   });
   window.addEventListener('dropcours:statechange', render);
   window.addEventListener('storage', event => {
-    if (event.key === 'dropcours_session' && !event.newValue) location.href = '../login.html';
-    if (event.key === 'dropcours_platform_state' || event.key === readsStorageKey || event.key === null) render();
+    if (event.key === readsStorageKey) render();
   });
   render();
 })();

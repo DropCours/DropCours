@@ -57,7 +57,7 @@
     },
     results(ctx) {
       const { esc, rel } = ctx, rows = this.filtered(ctx);
-      if (!rows.length) return '<div class="dc-empty"><b>Aucun étudiant à afficher</b>Aucune inscription ne correspond à votre recherche, ou aucun étudiant n’est encore inscrit. Le bouton « + Inscription » permet d’en simuler une.</div>';
+      if (!rows.length) return '<div class="dc-empty"><b>Aucun étudiant à afficher</b>Aucune inscription ne correspond à votre recherche, ou aucun étudiant n’est encore inscrit.</div>';
       return `<p class="dc-count" aria-live="polite">${rows.length} inscription${rows.length > 1 ? 's' : ''}</p>
         <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th scope="col">Étudiant</th><th scope="col">Cours</th><th scope="col">Progression</th><th scope="col">Dernière activité</th><th scope="col">Quiz</th><th scope="col">Statut</th><th scope="col"><span class="dc-sr">Action</span></th></tr></thead><tbody>
         ${rows.map(r => { const [lab, tone] = STATUS[r.status]; const needs = r.status === 'struggling' || r.status === 'inactive'; const sent = Date.now() - r.p.reminderAt < DAY; return `<tr>
@@ -154,28 +154,103 @@
       let rows = s.directory.map(u => ({ ...u, courses: s.catalog.filter(c => c.ownerEmail === u.email).length, perms: u.role === 'admin' ? ((s.access[u.email] || {}).perms || ctx.PERMISSIONS.map(p => p.id).slice(0, 5)).length : null }));
       if (q) rows = rows.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(q));
       if (t.f.role) rows = rows.filter(u => u.role === t.f.role);
-      const order = { 'super-admin': 0, admin: 1, teacher: 2 };
+      const order = { 'super-admin': 0, admin: 1, teacher: 2, student: 3 };
       const cmp = { name: (a, b) => a.name.localeCompare(b.name, 'fr'), login: (a, b) => b.lastLogin - a.lastLogin, role: (a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name, 'fr') }[t.sort || 'name'];
       return rows.sort(cmp);
     },
     render(ctx) {
-      return `${ctx.headView('Utilisateurs', 'Annuaire des formateurs, administrateurs et super administrateurs.')}
+      return `${ctx.headView('Utilisateurs', ctx.space === 'super-admin' ? 'Changez un rôle, suspendez ou supprimez un compte. Pour nommer un administrateur, changez le rôle d’un compte existant.' : 'Annuaire des utilisateurs de la plateforme.')}
         <div class="dc-drawer-body">
           ${ctx.toolbar('users', { search: 'Rechercher par nom ou e-mail', filters: [{ key: 'role', label: 'Tous les rôles', options: Object.entries(ctx.ROLE_NAMES) }], sorts: this.sorts, csv: true })}
           <div id="dc-results" class="dc-results">${this.results(ctx)}</div>
-        </div>`;
+        </div>${this.dialog(ctx)}`;
     },
+    /* Gestion des comptes, réservée au Super Admin (vérifiée aussi par le serveur). */
+    dialog(ctx) {
+      const u = ctx.st('users').deleting;
+      ctx.ui.hold = !!u;
+      return u ? `<div class="dc-dialog-wrap"><div class="dc-dialog" role="alertdialog" aria-labelledby="dc-dlg-t"><h3 id="dc-dlg-t">Supprimer le compte de ${ctx.esc(u.name)} ?</h3>
+        <p>Le compte, ses inscriptions et sa progression seront définitivement supprimés. Pour seulement bloquer l’accès, suspendez-le.</p>
+        <div class="dc-dialog-actions"><button type="button" class="dc-btn" data-dc="users:cancel">Annuler</button><button type="button" class="dc-btn danger" data-dc="users:confirm">Supprimer</button></div></div></div>` : '';
+    },
+    roleCell(ctx, u) {
+      const { esc } = ctx, perms = u.perms != null ? `<small>${u.perms} droit${u.perms > 1 ? 's' : ''} sur ${ctx.PERMISSIONS.length}</small>` : '';
+      if (ctx.space !== 'super-admin' || u.role === 'super-admin') return esc(ctx.ROLE_NAMES[u.role]) + perms;
+      return `<select data-dc-change="users:role" data-id="${esc(u.id)}" aria-label="Rôle de ${esc(u.name)}">${['student', 'teacher', 'admin'].map(r => `<option value="${r}"${r === u.role ? ' selected' : ''}>${esc(ctx.ROLE_NAMES[r])}</option>`).join('')}</select>${perms}`;
+    },
+    result(ctx, r, message) { ctx.toast(r.ok ? message : r.error, !r.ok); ctx.render(); },
+    onChange(act, el, ctx) { if (act === 'role') this.result(ctx, ctx.Workflow.setRole(ctx.actor, el.dataset.id, el.value), 'Rôle modifié. La personne devra se reconnecter.'); },
+    handle(act, el, ctx) {
+      const st = ctx.st('users'), u = el.dataset.id && ctx.load().directory.find(x => x.id === el.dataset.id);
+      if (act === 'active') this.result(ctx, ctx.Workflow.setActive(ctx.actor, u.id, !u.active), u.active ? 'Compte suspendu.' : 'Compte réactivé.');
+      else if (act === 'delete') { st.deleting = u; ctx.render(); }
+      else if (act === 'cancel') { st.deleting = null; ctx.render(); }
+      else if (act === 'confirm') { const target = st.deleting; st.deleting = null; this.result(ctx, ctx.Workflow.deleteUser(ctx.actor, target.id), 'Compte supprimé.'); }
+    },
+    onEscape(ctx) { const st = ctx.st('users'); if (!st.deleting) return false; st.deleting = null; ctx.render(); return true; },
     results(ctx) {
-      const { esc, rel } = ctx, rows = this.rows(ctx);
+      const { esc, rel } = ctx, rows = this.rows(ctx), manage = ctx.space === 'super-admin';
       if (!rows.length) return '<div class="dc-empty"><b>Aucun utilisateur</b>Aucun résultat ne correspond à votre recherche.</div>';
-      return `<p class="dc-count" aria-live="polite">${rows.length} utilisateur${rows.length > 1 ? 's' : ''}</p><div class="dc-table-wrap"><table class="dc-table"><thead><tr><th scope="col">Utilisateur</th><th scope="col">Rôle</th><th scope="col">Dernière connexion</th><th scope="col">Cours</th><th scope="col">Statut</th></tr></thead><tbody>
-        ${rows.map(u => `<tr><td><b>${esc(u.name)}</b><small>${esc(u.email)}</small></td><td>${esc(ctx.ROLE_NAMES[u.role])}${u.perms != null ? `<small>${u.perms} droit${u.perms > 1 ? 's' : ''} sur ${ctx.PERMISSIONS.length}</small>` : ''}</td><td class="nowrap">${esc(rel(u.lastLogin))}</td><td>${u.role === 'teacher' ? u.courses : '—'}</td><td><span class="dc-chip ${u.active ? 'ok' : 'neutral'}">${u.active ? 'Actif' : 'Inactif'}</span></td></tr>`).join('')}</tbody></table></div>`;
+      return `<p class="dc-count" aria-live="polite">${rows.length} utilisateur${rows.length > 1 ? 's' : ''}</p><div class="dc-table-wrap"><table class="dc-table"><thead><tr><th scope="col">Utilisateur</th><th scope="col">Rôle</th><th scope="col">Dernière connexion</th><th scope="col">Cours</th><th scope="col">Statut</th>${manage ? '<th scope="col"><span class="dc-sr">Actions</span></th>' : ''}</tr></thead><tbody>
+        ${rows.map(u => `<tr><td><b>${esc(u.name)}</b><small>${esc(u.email)}</small></td><td>${this.roleCell(ctx, u)}</td><td class="nowrap">${esc(rel(u.lastLogin))}</td><td>${u.role === 'teacher' ? u.courses : '—'}</td><td><span class="dc-chip ${u.active ? 'ok' : 'neutral'}">${u.active ? 'Actif' : 'Suspendu'}</span></td>${manage ? `<td>${u.role === 'super-admin' ? '' : `<div class="dc-actions"><button type="button" class="dc-btn sm" data-dc="users:active" data-id="${esc(u.id)}">${u.active ? 'Suspendre' : 'Réactiver'}</button><button type="button" class="dc-btn sm danger" data-dc="users:delete" data-id="${esc(u.id)}">Supprimer</button></div>`}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
     },
     csv(ctx) {
       return { name: `utilisateurs-${ctx.stamp()}.csv`, headers: ['Nom', 'E-mail', 'Rôle', 'Dernière connexion', 'Cours', 'Statut'],
-        rows: this.rows(ctx).map(u => [u.name, u.email, ctx.ROLE_NAMES[u.role], new Date(u.lastLogin).toLocaleString('fr-FR'), u.role === 'teacher' ? u.courses : '', u.active ? 'Actif' : 'Inactif']) };
+        rows: this.rows(ctx).map(u => [u.name, u.email, ctx.ROLE_NAMES[u.role], u.lastLogin ? new Date(u.lastLogin).toLocaleString('fr-FR') : 'Jamais', u.role === 'teacher' ? u.courses : '', u.active ? 'Actif' : 'Suspendu']) };
     }
   };
 
-  [students, quizzes, users].forEach(a => DC.registerApp(a));
+  /* ---------- Mon profil ---------- */
+  const profile = {
+    id: 'profile', label: 'Mon profil', spaces: ['teacher', 'admin', 'super-admin'],
+    render(ctx) {
+      const { esc, session } = ctx;
+      ctx.ui.hold = true; // ne pas effacer la saisie en cours
+      const password = (name, label, auto) => `<label>${label}<input name="${name}" type="password" autocomplete="${auto}"></label>`;
+      return `${ctx.headView('Mon profil', `${session.title} · compte créé le ${new Date(session.createdAt).toLocaleDateString('fr-FR')}`)}<div class="dc-drawer-body">
+        <form id="dc-profile" class="dc-form" novalidate>
+          <label>Nom complet<input name="name" autocomplete="name" maxlength="80" value="${esc(session.name)}"></label>
+          <label>Adresse e-mail<input type="email" value="${esc(session.email)}" readonly><small>L’adresse e-mail sert d’identifiant et ne peut pas être modifiée ici.</small></label>
+          <div class="dc-actions"><button type="button" class="dc-btn primary" data-dc="profile:name">Enregistrer mon nom</button></div>
+        </form>
+        <h3 class="dc-h">Mot de passe</h3>
+        <form id="dc-password" class="dc-form" novalidate>
+          ${password('current', 'Mot de passe actuel', 'current-password')}${password('next', 'Nouveau mot de passe (8 caractères minimum)', 'new-password')}
+          <div class="dc-actions"><button type="button" class="dc-btn primary" data-dc="profile:password">Changer mon mot de passe</button></div>
+        </form></div>`;
+    },
+    handle(act, el, ctx) {
+      const form = id => ctx.drawer.querySelector(id).elements;
+      if (act === 'name') {
+        const r = ctx.Workflow.updateName(ctx.actor, form('#dc-profile').name.value);
+        ctx.toast(r.ok ? 'Nom enregistré.' : r.error, !r.ok);
+      } else if (act === 'password') {
+        const { current, next } = form('#dc-password');
+        const r = ctx.Workflow.changePassword(ctx.actor, current.value, next.value);
+        ctx.toast(r.ok ? 'Mot de passe modifié. Vos autres appareils sont déconnectés.' : r.error, !r.ok);
+        if (r.ok) current.value = next.value = '';
+      }
+    }
+  };
+
+  /* ---------- Paramètres : affichage, enregistré dans ce navigateur (le Super Admin a sa propre page) ---------- */
+  const settings = {
+    id: 'settings', label: 'Paramètres', spaces: ['teacher', 'admin'],
+    render(ctx) {
+      const dark = document.documentElement.classList.contains('dark'), english = document.documentElement.lang === 'en';
+      const choice = (act, label, on) => `<button type="button" class="dc-btn${on ? ' primary' : ''}" data-dc="settings:${act}" aria-pressed="${on}">${label}</button>`;
+      return `${ctx.headView('Paramètres', 'Préférences d’affichage sur cet appareil.')}<div class="dc-drawer-body">
+        <h3 class="dc-h">Thème</h3><div class="dc-actions">${choice('light', 'Clair', !dark)}${choice('dark', 'Sombre', dark)}</div>
+        <h3 class="dc-h">Langue du tableau de bord</h3><div class="dc-actions">${choice('fr', 'Français', !english)}${choice('en', 'English', english)}</div>
+        <h3 class="dc-h">Compte</h3><div class="dc-actions"><button type="button" class="dc-btn" data-dc="app" data-app="profile">Modifier mon nom ou mon mot de passe</button></div></div>`;
+    },
+    handle(act, el, ctx) { // on réutilise les boutons de la barre du haut
+      const dark = document.documentElement.classList.contains('dark');
+      if (act === 'fr' || act === 'en') document.getElementById(`lang-${act}-btn`).click();
+      else if ((act === 'dark') !== dark) document.getElementById('theme-toggle-btn').click();
+      ctx.render();
+    }
+  };
+
+  [students, quizzes, users, profile, settings].forEach(a => DC.registerApp(a));
 })();

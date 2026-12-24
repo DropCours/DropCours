@@ -22,7 +22,14 @@
           <div class="student-profile-actions"><p id="profile-message" role="status" aria-live="polite"></p><button class="student-button primary" type="submit" data-i18n="save_name">Enregistrer mon nom</button></div>
         </form>
       </section>
-      <p class="student-demo-disclaimer" data-i18n="demo_disclaimer">Espace de démonstration : les données et la session sont conservées dans le navigateur. Cela ne remplace pas un service d’authentification sécurisé.</p>
+      <section class="student-panel">
+        <div class="student-section-heading"><div><h2 data-i18n="change_password">Changer mon mot de passe</h2></div></div>
+        <form id="password-form" class="student-profile-form" novalidate>
+          <label><span data-i18n="current_password">Mot de passe actuel</span><input name="current" type="password" autocomplete="current-password" required></label>
+          <label><span data-i18n="new_password">Nouveau mot de passe (8 caractères minimum)</span><input name="next" type="password" autocomplete="new-password" required></label>
+          <div class="student-profile-actions"><p id="password-message" role="status" aria-live="polite"></p><button class="student-button primary" type="submit" data-i18n="change_password">Changer mon mot de passe</button></div>
+        </form>
+      </section>
     </template>
   </div>
   <script src="../shared.js"></script>

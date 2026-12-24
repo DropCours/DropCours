@@ -4,7 +4,7 @@
   const DC = window.DropCours;
   if (!DC || !DC.registerApp) return;
   const DAY = 864e5, PAGE = 50;
-  const CATS = { auth: ['Connexion', 'info'], course: ['Cours', 'review'], access: ['Droits', 'warn'], student: ['Étudiants', 'ok'], data: ['Données', 'neutral'] };
+  const CATS = { auth: ['Connexion', 'info'], course: ['Cours', 'review'], access: ['Droits', 'warn'], student: ['Étudiants', 'ok'], profile: ['Profil', 'neutral'], data: ['Données', 'neutral'] };
 
   /* ---------- Journal d'activité ---------- */
   const logs = {
@@ -60,7 +60,7 @@
         <div class="dc-drawer-body">
           <div class="dc-section"><h4>Droits par rôle</h4><div class="dc-table-wrap"><table class="dc-table compact"><thead><tr><th scope="col">Droit</th><th scope="col">Formateur</th><th scope="col">Administrateur</th><th scope="col">Super Admin</th></tr></thead><tbody>
             ${P.map(p => `<tr><td>${esc(p.label)}</td><td>${roleHas.teacher.includes(p.id) ? '✓<small>ses cours</small>' : '—'}</td><td>Réglable</td><td>✓</td></tr>`).join('')}</tbody></table></div>
-            <p class="dc-meta">La création de cours et la modification de leur contenu restent réservées au formateur propriétaire. L’approbation et le refus final sont réservés au Super Admin.</p></div>
+            <p class="dc-meta">Le formateur crée et modifie ses cours. Le Super Admin peut modifier ou supprimer tout cours, et lui seul approuve ou refuse une publication.</p></div>
           <div class="dc-section"><h4>Administrateurs (${admins.length})</h4></div>
           ${admins.map(u => {
             const cur = (s.access[u.email] && s.access[u.email].perms) || ctx.PERMISSIONS.filter(p => p.id !== 'logs.view').map(p => p.id);

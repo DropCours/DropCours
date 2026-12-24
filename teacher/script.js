@@ -180,37 +180,71 @@ if (window.DROPCOURS_ACCESS_DENIED) { console.warn('Dashboard bloqué par le gar
     let currentPage = 1;
     const pageSize = 4;
 
-    const coursesData = [
-      { id: 1, title: "Architecture React & TypeScript", category: "Développement Web", students: 342, status: "published", updatedFr: "02 déc. 2026", updatedEn: "Dec 2, 2026" },
-      { id: 2, title: "Python pour la Data Science", category: "Data Science", students: 289, status: "published", updatedFr: "01 déc. 2026", updatedEn: "Dec 1, 2026" },
-      { id: 3, title: "API REST avec Node.js & Express", category: "Développement Web", students: 215, status: "published", updatedFr: "29 nov. 2026", updatedEn: "Nov 29, 2026" },
-      { id: 4, title: "UI/UX Design System", category: "Design UI/UX", students: 184, status: "published", updatedFr: "26 nov. 2026", updatedEn: "Nov 26, 2026" },
-      { id: 5, title: "Docker & Kubernetes en pratique", category: "DevOps & Cloud", students: 0, status: "draft", updatedFr: "24 nov. 2026", updatedEn: "Nov 24, 2026" },
-      { id: 6, title: "Tests automatisés avec Playwright", category: "Développement Web", students: 0, status: "draft", updatedFr: "20 nov. 2026", updatedEn: "Nov 20, 2026" }
-    ];
+    /* Données réelles, relues à chaque affichage. */
+    const DC = window.DropCours, esc = DC.core.esc;
+    const email = DC.getSession().email;
+    function getCourses() {
+      const { catalog, progress } = DC.load();
+      return catalog.filter(c => c.ownerEmail === email).sort((a, b) => b.updatedAt - a.updatedAt).map(c => ({
+        id: c.id, title: c.title, category: c.category, status: c.status, updatedAt: c.updatedAt,
+        progress: progress.filter(p => p.courseId === c.id)
+      }));
+    }
 
-    const chartSeries = {
-      '7d': {
-        fr: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
-        en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-        data: [18, 24, 21, 32, 41, 29, 46]
-      },
-      '30d': {
-        fr: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
-        en: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-        data: [112, 148, 136, 189]
-      },
-      '3m': {
-        fr: ['Oct', 'Nov', 'Déc'],
-        en: ['Oct', 'Nov', 'Dec'],
-        data: [310, 425, 512]
-      },
-      '1y': {
-        fr: ['T1', 'T2', 'T3', 'T4'],
-        en: ['Q1', 'Q2', 'Q3', 'Q4'],
-        data: [620, 840, 1020, 1248]
-      }
-    };
+    // Chiffres, performance et activité récente. Appelé après chaque changement de langue ou de données.
+    function renderOverview() {
+      const fr = currentLang === 'fr', courses = getCourses(), { progress, learners, session, notifications } = DC.load();
+      const mine = courses.flatMap(c => c.progress);
+      const count = (...statuses) => courses.filter(c => statuses.includes(c.status)).length;
+      const text = (key, value) => document.querySelectorAll(`[data-i18n="${key}"]`).forEach(el => { el.textContent = value; });
+      const value = (key, number) => { document.querySelector(`[data-value="${key}"]`).textContent = number.toLocaleString(fr ? 'fr-FR' : 'en-GB'); };
+      document.querySelector('[data-user="name"]').textContent = session.name;
+      document.querySelector('[data-user="initials"]').textContent = DC.data.initials(session.name);
+      const unread = notifications.filter(n => n.toEmail === session.email && !n.readBy.length).length;
+      const badge = document.querySelector('[data-badge="unread"]');
+      if (badge) { badge.textContent = unread; badge.hidden = !unread; }
+
+      text('current_date', DC.data.today(currentLang));
+      text('welcome_title', `${fr ? 'Bonjour' : 'Welcome back'}, ${session.name.split(' ')[0]}`);
+      text('welcome_subtitle', fr ? 'Voici l’aperçu de vos cours et de vos étudiants.' : 'Here is an overview of your courses and students.');
+      text('teacher_role', fr ? 'Formateur' : 'Teacher');
+      value('kpi_total_courses', courses.length);
+      value('kpi_total_students', new Set(mine.map(p => p.learnerId)).size);
+      value('kpi_published', count('approved'));
+      value('kpi_drafts', count('draft'));
+      text('kpi_courses_delta', `${count('submitted', 'reviewed')} ${fr ? 'en validation' : 'under review'}`);
+      text('kpi_students_delta', `${mine.length} ${fr ? (mine.length > 1 ? 'inscriptions' : 'inscription') : 'enrollments'}`);
+      text('kpi_published_sub', `${courses.length ? Math.round((count('approved') / courses.length) * 100) : 0} % ${fr ? 'de vos cours' : 'of your courses'}`);
+      text('kpi_drafts_sub', `${count('changes_requested', 'rejected')} ${fr ? 'à corriger' : 'to fix'}`);
+      text('perf_avg', `${fr ? 'Moyenne globale' : 'Overall average'} : ${DC.data.average(mine.map(p => p.progress))} %`);
+
+      const muted = 'font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+      const followed = courses.filter(c => c.progress.length).sort((a, b) => b.progress.length - a.progress.length).slice(0, 4);
+      document.getElementById('performance-list').innerHTML = followed.map(c => {
+        const rate = DC.data.average(c.progress.map(p => p.progress));
+        return `<div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">${esc(c.title)}</span>
+            <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">${rate}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+            <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: ${rate}%"></div>
+          </div></div>`;
+      }).join('') || `<p class="${muted}">${fr ? 'Aucun étudiant inscrit pour le moment.' : 'No enrolled students yet.'}</p>`;
+
+      const names = new Map(learners.map(l => [l.id, l.name]));
+      const titles = new Map(courses.map(c => [c.id, c.title]));
+      const events = progress.filter(p => titles.has(p.courseId)).flatMap(p => [
+        { ts: p.enrolledAt, text: fr ? 's’est inscrit(e) à' : 'enrolled in', icon: 'user-plus', p },
+        ...(p.lessonsDone ? [{ ts: p.lastActive, text: `${fr ? 'a atteint' : 'reached'} ${p.progress} % ${fr ? 'de' : 'of'}`, icon: 'check-circle', p }] : [])
+      ]).sort((a, b) => b.ts - a.ts).slice(0, 4);
+      document.getElementById('activity-list').innerHTML = events.map(e => `<li class="flex items-start gap-gutter-sm">
+        <div class="w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="${e.icon}" class="w-4 h-4" aria-hidden="true"></i></div>
+        <div class="min-w-0"><p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong>${esc(names.get(e.p.learnerId))}</strong> ${e.text} <em>${esc(titles.get(e.p.courseId))}</em>.</p>
+        <span class="font-body text-body-sm text-light-outline dark:text-dark-outline">${esc(DC.core.rel(e.ts))}</span></div></li>`).join('')
+        || `<li class="${muted}">${fr ? 'Aucune activité pour le moment.' : 'No activity yet.'}</li>`;
+      if (window.lucide) lucide.createIcons();
+    }
 
     let enrollmentChartInstance = null;
 
@@ -222,13 +256,13 @@ if (window.DROPCOURS_ACCESS_DENIED) { console.warn('Dashboard bloqué par le gar
       const gridColor = isDark ? 'rgba(184, 191, 211, 0.12)' : 'rgba(67, 70, 85, 0.10)';
       const tickColor = isDark ? '#B8BFD3' : '#434655';
 
-      const series = chartSeries[currentRange];
+      const series = DC.data.timeline(getCourses().flatMap(c => c.progress.map(p => p.enrolledAt)), currentRange, currentLang);
       if (enrollmentChartInstance) enrollmentChartInstance.destroy();
 
       enrollmentChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: series[currentLang],
+          labels: series.labels,
           datasets: [{
             label: i18n[currentLang].chart_dataset_label,
             data: series.data,
@@ -261,9 +295,9 @@ if (window.DROPCOURS_ACCESS_DENIED) { console.warn('Dashboard bloqué par le gar
               ticks: { color: tickColor, font: { family: 'Instrument Sans', size: 12 } }
             },
             y: {
-              beginAtZero: true,
+              beginAtZero: true, suggestedMax: 5,
               grid: { color: gridColor },
-              ticks: { color: tickColor, font: { family: 'Instrument Sans', size: 12 } }
+              ticks: { color: tickColor, precision: 0, font: { family: 'Instrument Sans', size: 12 } }
             }
           }
         }
@@ -274,9 +308,9 @@ if (window.DROPCOURS_ACCESS_DENIED) { console.warn('Dashboard bloqué par le gar
       const searchVal = (document.getElementById('course-table-search')?.value || '').toLowerCase();
       const statusVal = document.getElementById('course-status-filter')?.value || 'all';
 
-      const filtered = coursesData.filter(c => {
+      const filtered = getCourses().filter(c => {
         const matchSearch = c.title.toLowerCase().includes(searchVal) || c.category.toLowerCase().includes(searchVal);
-        const matchStatus = statusVal === 'all' || c.status === statusVal;
+        const matchStatus = statusVal === 'all' || c.status === { published: 'approved', draft: 'draft' }[statusVal];
         return matchSearch && matchStatus;
       });
 
@@ -303,15 +337,15 @@ if (window.DROPCOURS_ACCESS_DENIED) { console.warn('Dashboard bloqué par le gar
         emptyEl.classList.remove('flex');
         infoEl.textContent = `${start + 1}–${Math.min(start + pageSize, total)} ${i18n[currentLang].of} ${total}`;
         tbody.innerHTML = paged.map(c => {
-          const badgeClass = c.status === 'published' ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container';
-          const dotClass = c.status === 'published' ? 'bg-success' : 'bg-warning';
-          const statusLabel = c.status === 'published' ? i18n[currentLang].status_published : i18n[currentLang].status_draft;
-          const updated = currentLang === 'fr' ? c.updatedFr : c.updatedEn;
+          const badgeClass = c.status === 'approved' ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container';
+          const dotClass = c.status === 'approved' ? 'bg-success' : 'bg-warning';
+          const statusLabel = c.status === 'approved' ? i18n[currentLang].status_published : c.status === 'draft' ? i18n[currentLang].status_draft : DC.STATUS[c.status].label;
+          const updated = DC.data.shortDate(c.updatedAt, currentLang);
           return `
             <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
-              <td class="px-gutter-md py-gutter-md font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${c.title}</td>
-              <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hidden sm:table-cell">${c.category}</td>
-              <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">${c.students}</td>
+              <td class="px-gutter-md py-gutter-md font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(c.title)}</td>
+              <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hidden sm:table-cell">${esc(c.category)}</td>
+              <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">${c.progress.length}</td>
               <td class="px-gutter-md py-gutter-md">
                 <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full ${badgeClass} font-label text-label-md">
                   <span class="w-1.5 h-1.5 rounded-full ${dotClass}" aria-hidden="true"></span>
@@ -320,7 +354,7 @@ if (window.DROPCOURS_ACCESS_DENIED) { console.warn('Dashboard bloqué par le gar
               </td>
               <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hidden md:table-cell tabular-nums">${updated}</td>
               <td class="px-gutter-md py-gutter-md text-right">
-                <button type="button" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high" aria-label="${i18n[currentLang].col_actions}">
+                <button type="button" data-course="${esc(c.id)}" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high" aria-label="${i18n[currentLang].col_actions}">
                   <i data-lucide="more-horizontal" class="w-4 h-4"></i>
                 </button>
               </td>
@@ -365,6 +399,7 @@ if (window.DROPCOURS_ACCESS_DENIED) { console.warn('Dashboard bloqué par le gar
 
       renderCoursesTable();
       renderChart();
+      renderOverview();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -462,33 +497,12 @@ if (window.DROPCOURS_ACCESS_DENIED) { console.warn('Dashboard bloqué par le gar
         renderCoursesTable();
       });
 
-      // Create course modal
-      const modal = document.getElementById('create-course-modal');
-      const openModal = () => modal.classList.remove('hidden');
-      const closeModal = () => modal.classList.add('hidden');
-      document.getElementById('open-create-course-btn').addEventListener('click', openModal);
-      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
-      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
-      document.getElementById('create-course-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = document.getElementById('new-course-title').value.trim();
-        const category = document.getElementById('new-course-category').value;
-        const status = document.getElementById('new-course-status').value;
-        if (!title) return;
-        coursesData.unshift({
-          id: Date.now(),
-          title,
-          category,
-          students: 0,
-          status,
-          updatedFr: "02 déc. 2026",
-          updatedEn: "Dec 2, 2026"
-        });
-        document.getElementById('new-course-title').value = '';
-        currentPage = 1;
-        renderCoursesTable();
-        closeModal();
+      document.getElementById('open-create-course-btn').addEventListener('click', () => DC.newCourse());
+      document.getElementById('courses-table-body').addEventListener('click', e => {
+        const button = e.target.closest('[data-course]');
+        if (button) DC.openCourse(button.dataset.course);
       });
+      window.addEventListener('dropcours:statechange', () => applyLanguage(currentLang));
 
       // Initial render
       applyLanguage(currentLang);

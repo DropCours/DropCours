@@ -287,3 +287,18 @@
 .dc-perm:has(input:checked) { background: var(--dc-soft); border-color: var(--dc-primary); }
 .dc-perm:has(input:focus-visible) { outline: 2px solid var(--dc-primary); outline-offset: 2px; }
 @media (max-width: 700px) { .dc-perms { grid-template-columns: 1fr; } .dc-bar { width: 80px; } }
+
+[hidden] { display: none !important; }
+
+/* ---------- Texte des leçons et lecture d'un cours ---------- */
+.dc-rich { font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.dc-rich h4 { margin: 20px 0 8px; font-size: 16px; }
+.dc-rich p, .dc-rich ul { margin: 0 0 12px; }
+.dc-rich ul { padding-left: 20px; list-style: disc; }
+.dc-rich code { padding: 2px 5px; font: 12.5px/1.6 "Source Code Pro", ui-monospace, monospace; background: var(--dc-low); border-radius: 4px; }
+.dc-rich pre { margin: 0 0 14px; padding: 16px 18px; overflow-x: auto; color: #e7efff; background: #0b2450; border-radius: 10px; }
+.dc-rich pre code { padding: 0; color: inherit; background: none; overflow-wrap: normal; }
+.dc-demo-page { margin: 0 0 16px; padding: 10px 14px; font-size: 13px; color: var(--dc-warn-fg); background: var(--dc-warn-bg); border-radius: 8px; }
+.dc-table select { padding: 6px 8px; font: inherit; color: var(--dc-text); background: var(--dc-surface); border: 1px solid var(--dc-line); border-radius: 6px; }
+.dc-h { margin: 26px 0 10px; font-size: 14px; font-weight: 700; }
+.dc-drawer-body > .dc-h:first-child { margin-top: 0; }
